@@ -5,7 +5,8 @@ import { fixedRandom, makeFloor, makeStudent } from "./testHelpers";
 // One student with combat power 30 against a floor of 6 kobolds (power 30 on Normal).
 const lina = makeStudent("Lina");
 const bram = makeStudent("Bram");
-const raid = { floorNumber: 1, studentIds: ["Lina"] };
+const raid = { floorNumber: 1, studentIds: ["Lina"], hasTeleportGuard: false };
+const guardedRaid = { ...raid, hasTeleportGuard: true };
 // Random order: luck, then injury roll. 0.6 = lucky win, 0.1 = unlucky loss, 0.99 = unhurt.
 const win = 0.6;
 const lose = 0.1;
@@ -55,7 +56,7 @@ describe("resolveRaid", () => {
   });
 
   it("rolls luck first, then injury per student in party order", () => {
-    const party = { floorNumber: 1, studentIds: ["Lina", "Bram"] };
+    const party = { ...raid, studentIds: ["Lina", "Bram"] };
     // luck win, Lina unhurt (0.99), Bram injured (0.01).
     const result = resolveRaid(party, makeFloor(12), [lina, bram], fixedRandom([win, 0.99, 0.01]));
     expect(result.updatedStudents[0].injuredDaysLeft).toBe(0);
@@ -68,6 +69,29 @@ describe("resolveRaid", () => {
     expect(result.goldEarned).toBe(0);
     expect(result.updatedStudents).toEqual([hurt]);
     expect(result.reportLines[0]).toContain("cancelled");
+  });
+
+  it("teleports a guarded party out of a defeat: nobody hurt or dead, gains halved", () => {
+    let randomCalls = 0;
+    const countingRandom = () => {
+      randomCalls += 1;
+      return lose; // luck 0.1 = defeat; any injury roll would have hurt (0.1 < chance)
+    };
+    const result = resolveRaid(guardedRaid, makeFloor(6, "Hard"), [lina, bram], countingRandom);
+    expect(randomCalls).toBe(1);
+    expect(result.fallen).toEqual([]);
+    expect(result.updatedStudents.map((student) => student.injuredDaysLeft)).toEqual([0, 0]);
+    expect(result.goldEarned).toBe(0);
+    expect(result.reportLines).toContain("The Sage's teleport pulled the party out unharmed.");
+    // Hard floor monster power is 45: gain = 0.02 * 45 * 1.75 = 1.575, halved = 0.7875
+    expect(result.updatedStudents[0].stats.magic).toBeCloseTo(10.7875);
+  });
+
+  it("does nothing special for a guarded victory", () => {
+    const guarded = resolveRaid(guardedRaid, makeFloor(6), [lina], fixedRandom([win, 0.01]));
+    const plain = resolveRaid(raid, makeFloor(6), [lina], fixedRandom([win, 0.01]));
+    expect(guarded).toEqual(plain);
+    expect(guarded.updatedStudents[0].injuredDaysLeft).toBe(3);
   });
 
   it("does not change the original students", () => {

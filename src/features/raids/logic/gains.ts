@@ -1,6 +1,6 @@
 // How much students grow from a raid. Plain TypeScript, no React.
 import type { FloorTheme } from "../../dungeon";
-import { getTalentMultiplier } from "../../students";
+import { getLearningMultiplier } from "../../students";
 import type { Student, StudentStats } from "../../students";
 
 // Each theme gives one stat a bonus. Fire is magic, caves are strength, forests are speed...
@@ -25,7 +25,7 @@ export function applyRaidGains(
   themeStat: keyof StudentStats,
   isVictory: boolean,
 ): Student {
-  const victoryGain = 0.02 * monsterPower * getTalentMultiplier(student.talentRank);
+  const victoryGain = 0.02 * monsterPower * getLearningMultiplier(student);
   const gain = isVictory ? victoryGain : victoryGain / 2;
 
   const stats = { ...student.stats };

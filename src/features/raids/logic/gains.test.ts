@@ -33,6 +33,12 @@ describe("applyRaidGains", () => {
     expect(result.stats.magic).toBeCloseTo(10.1);
   });
 
+  it("gives undead students 25% less", () => {
+    const undead = { ...makeStudent("lina"), isUndead: true };
+    const result = applyRaidGains(undead, 10, "power", true);
+    expect(result.stats.magic).toBeCloseTo(10 + 0.35 * 0.75);
+  });
+
   it("does not change the original student", () => {
     const original = makeStudent("lina");
     applyRaidGains(original, 10, "power", true);

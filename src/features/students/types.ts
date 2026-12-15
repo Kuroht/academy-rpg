@@ -19,6 +19,7 @@ export type Student = {
   stats: StudentStats;
   teacherId: string | null; // the teacher whose class the student attends; null = self-study
   injuredDaysLeft: number; // 0 = healthy; injured students can't attend class or raid
+  isUndead: boolean; // raised by the Sage: needs no food, but learns 25% slower
 };
 
 // A student who died in a raid. Kept in a memorial list, shown on the Students tab.

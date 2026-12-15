@@ -26,7 +26,7 @@ export function planRaid(state: GameState, floorNumber: number, studentIds: stri
     if (alreadyPlannedIds.includes(studentId)) return state;
   }
 
-  return { ...state, plannedRaids: [...state.plannedRaids, { floorNumber, studentIds }] };
+  return { ...state, plannedRaids: [...state.plannedRaids, { floorNumber, studentIds, hasTeleportGuard: false }] };
 }
 
 // Removes the planned raid on that floor. Same state if there is none.

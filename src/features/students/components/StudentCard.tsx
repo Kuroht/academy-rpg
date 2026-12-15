@@ -1,19 +1,25 @@
 import { RankBadge } from "../../../shared/components/RankBadge";
+import { SPELLS, SpellButton } from "../../sage";
 import type { Student } from "../types";
+import { UndeadBadge } from "./UndeadBadge";
 
 // Shows one student: name, rank, talent, level, story and the four stats.
+// An injured student also gets a Heal button; the reason it is blocked comes from the game.
 type StudentCardProps = {
   student: Student;
+  healBlockedReason: string | null;
+  onHeal: (studentId: string) => void;
 };
 
-export function StudentCard({ student }: StudentCardProps) {
+export function StudentCard({ student, healBlockedReason, onHeal }: StudentCardProps) {
   const { stats } = student;
 
   return (
     <article className="rounded-lg border border-slate-700 bg-slate-800 p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-bold">
-          {student.name} <RankBadge rank={student.rank} />
+          {student.name} <RankBadge rank={student.rank} />{" "}
+          {student.isUndead && <UndeadBadge />}
         </h2>
         <p className="text-slate-300">Level {student.level}</p>
       </div>
@@ -28,6 +34,17 @@ export function StudentCard({ student }: StudentCardProps) {
         )}
       </p>
       <p className="text-slate-300">Status: {getStatusText(student)}</p>
+      {student.injuredDaysLeft > 0 && (
+        <div className="my-2">
+          <SpellButton
+            label="Heal"
+            manaCost={SPELLS.heal.manaCost}
+            blockedReason={healBlockedReason}
+            ariaLabel={`Heal ${student.name}`}
+            onCast={() => onHeal(student.id)}
+          />
+        </div>
+      )}
       <p className="mb-3 text-slate-400">{student.background}</p>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile label="Power" value={stats.power} />

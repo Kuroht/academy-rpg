@@ -32,6 +32,7 @@ function makeStudent(id: string, teacherId: string | null): Student {
     stats: { power: 5, magic: 5, mind: 5, agility: 5 },
     teacherId,
     injuredDaysLeft: 0,
+    isUndead: false,
   };
 }
 
@@ -42,6 +43,13 @@ describe("trainStudent", () => {
     expect(result.stats.agility).toBeCloseTo(5.7);
     expect(result.stats.magic).toBe(5);
     expect(result.stats.mind).toBe(5);
+  });
+
+  it("grows undead students 25% slower", () => {
+    const undead = { ...makeStudent("lina", "teacher-1"), isUndead: true };
+    const result = trainStudent(undead, combatTeacher);
+    const living = trainStudent(makeStudent("lina", "teacher-1"), combatTeacher);
+    expect(result.stats.power - 5).toBeCloseTo((living.stats.power - 5) * 0.75);
   });
 
   it("grows all four stats slowly in self-study", () => {

@@ -11,4 +11,9 @@ describe("getStudentUpkeepTotal", () => {
       STARTING_STUDENTS.length * STUDENT_DAILY_UPKEEP,
     );
   });
+
+  it("does not charge for undead students", () => {
+    const undeadStudent = { ...STARTING_STUDENTS[0], isUndead: true };
+    expect(getStudentUpkeepTotal([undeadStudent, STARTING_STUDENTS[1]])).toBe(STUDENT_DAILY_UPKEEP);
+  });
 });

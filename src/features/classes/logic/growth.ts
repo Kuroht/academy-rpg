@@ -2,7 +2,7 @@
 // Plain TypeScript, no React.
 import { getRankIndex } from "../../../shared/lib/ranks";
 import type { Rank } from "../../../shared/lib/ranks";
-import { getTalentMultiplier } from "../../students";
+import { getLearningMultiplier } from "../../students";
 import type { Student, StudentStats } from "../../students";
 import type { Teacher } from "../../teachers";
 import { SUBJECT_STATS } from "./subjects";
@@ -32,7 +32,7 @@ export function canJoinClass(students: Student[], teacherId: string): boolean {
 // One day of learning. Returns a NEW student; the original is never changed.
 // With no teacher (self-study) every stat grows a little.
 export function trainStudent(student: Student, teacher: Teacher | null): Student {
-  const talentMultiplier = getTalentMultiplier(student.talentRank);
+  const talentMultiplier = getLearningMultiplier(student);
   const stats = { ...student.stats };
 
   if (teacher === null) {

@@ -11,6 +11,7 @@ import { rollInjury } from "./injuries";
 // Order of random() calls (tests rely on it):
 // 1) luck, once. 2) then for each party member, in the order of raid.studentIds:
 // the injury roll, and the death roll only if it is needed (see rollInjury).
+// A defeat with a Teleport Guard skips step 2: nobody is hurt, so only the luck roll is used.
 // An empty floor or an empty party uses no random numbers at all.
 // `students` is EVERY academy student; only the healthy members of the raid go in.
 export function resolveRaid(
@@ -41,10 +42,20 @@ export function resolveRaid(
     `Raid on floor ${floor.number} (${floor.theme}, ${floor.dangerLevel}): ${outcomeText}`,
   ];
 
+  // The Sage's teleport only matters when the party loses. On a victory the mana is just spent.
+  const isTeleportedOut = !isVictory && raid.hasTeleportGuard;
+  if (isTeleportedOut) {
+    reportLines.push("The Sage's teleport pulled the party out unharmed.");
+  }
+
   const fallen: Student[] = [];
   const changedStudents = new Map<string, Student>();
   for (const member of party) {
     const learned = applyRaidGains(member, monsterPower, THEME_STAT[floor.theme], isVictory);
+    if (isTeleportedOut) {
+      changedStudents.set(member.id, learned);
+      continue;
+    }
     const injury = rollInjury(floor.dangerLevel, isVictory, random);
 
     if (injury.kind === "dead") {

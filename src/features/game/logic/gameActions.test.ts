@@ -53,7 +53,7 @@ describe("sendSageOnExpedition", () => {
   });
 
   it("does nothing when there is not enough gold", () => {
-    const poor = { ...createNewGame(), resources: { gold: 10, mana: 1000, maxMana: 1000 } };
+    const poor = { ...createNewGame(), resources: { gold: 10, mana: 1000, maxMana: 1000, fame: 10 } };
     expect(sendSageOnExpedition(poor, "ashvale")).toBe(poor);
   });
 
@@ -80,7 +80,7 @@ describe("appraiseCandidateAction", () => {
   it("does nothing when there is not enough mana", () => {
     const tired = {
       ...gameWithCandidates(),
-      resources: { gold: 100, mana: APPRAISAL_MANA_COST - 1, maxMana: 1000 },
+      resources: { gold: 100, mana: APPRAISAL_MANA_COST - 1, maxMana: 1000, fame: 10 },
     };
     expect(appraiseCandidateAction(tired, "recruit-1")).toBe(tired);
   });

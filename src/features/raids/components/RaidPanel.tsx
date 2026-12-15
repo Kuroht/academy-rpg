@@ -10,11 +10,21 @@ type RaidPanelProps = {
   floors: DungeonFloor[];
   students: Student[];
   plannedRaids: PlannedRaid[];
+  teleportBlockedReason: string | null;
   onPlan: (floorNumber: number, studentIds: string[]) => void;
   onCancel: (floorNumber: number) => void;
+  onTeleportGuard: (floorNumber: number) => void;
 };
 
-export function RaidPanel({ floors, students, plannedRaids, onPlan, onCancel }: RaidPanelProps) {
+export function RaidPanel({
+  floors,
+  students,
+  plannedRaids,
+  teleportBlockedReason,
+  onPlan,
+  onCancel,
+  onTeleportGuard,
+}: RaidPanelProps) {
   if (students.length === 0) {
     return (
       <p className="rounded-lg border border-slate-700 bg-slate-800 p-4 text-slate-300">
@@ -30,7 +40,9 @@ export function RaidPanel({ floors, students, plannedRaids, onPlan, onCancel }: 
         plannedRaids={plannedRaids}
         floors={floors}
         students={students}
+        teleportBlockedReason={teleportBlockedReason}
         onCancel={onCancel}
+        onTeleportGuard={onTeleportGuard}
       />
     </div>
   );

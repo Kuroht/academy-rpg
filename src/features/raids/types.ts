@@ -4,6 +4,7 @@ import type { Student } from "../students";
 export type PlannedRaid = {
   floorNumber: number;
   studentIds: string[];
+  hasTeleportGuard: boolean; // the Sage cast Teleport Guard: a defeat hurts nobody
 };
 
 // What one raid changed. The game applies this to its own state.

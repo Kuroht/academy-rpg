@@ -16,6 +16,7 @@ export function makeStudent(id: string, stat = 10): Student {
     stats: { power: stat, magic: stat, mind: stat, agility: stat },
     teacherId: null,
     injuredDaysLeft: 0,
+    isUndead: false,
   };
 }
 

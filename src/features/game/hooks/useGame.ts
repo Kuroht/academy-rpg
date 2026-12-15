@@ -8,6 +8,12 @@ import {
 } from "../logic/gameActions";
 import { digFloor, dismissMonster, setFloorDangerLevel, summonMonster } from "../logic/dungeonActions";
 import { advanceDay, createNewGame } from "../logic/gameState";
+import {
+  castHeal as castHealAction,
+  castRaise as castRaiseAction,
+  castRevive as castReviveAction,
+  castTeleportGuard as castTeleportGuardAction,
+} from "../logic/spellActions";
 import { cancelRaid as cancelRaidAction, planRaid as planRaidAction } from "../logic/raidActions";
 import type { DangerLevel, FloorTheme } from "../../dungeon";
 
@@ -70,6 +76,22 @@ export function useGame() {
     setGame((currentGame) => cancelRaidAction(currentGame, floorNumber));
   }
 
+  function castHeal(studentId: string) {
+    setGame((currentGame) => castHealAction(currentGame, studentId));
+  }
+
+  function castRevive(studentId: string) {
+    setGame((currentGame) => castReviveAction(currentGame, studentId));
+  }
+
+  function castRaise(studentId: string) {
+    setGame((currentGame) => castRaiseAction(currentGame, studentId));
+  }
+
+  function castTeleportGuard(floorNumber: number) {
+    setGame((currentGame) => castTeleportGuardAction(currentGame, floorNumber));
+  }
+
   return {
     game,
     endDay,
@@ -84,5 +106,9 @@ export function useGame() {
     setDanger,
     planRaid,
     cancelRaid,
+    castHeal,
+    castRevive,
+    castRaise,
+    castTeleportGuard,
   };
 }

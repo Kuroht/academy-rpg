@@ -76,6 +76,13 @@ Spells cost mana. Mana is limited each day, so every cast is a choice.
 - Each school has a **mastery level**. The Sage starts "rusty" and unlocks spells over time.
 - Students can later learn these schools in class.
 
+**Spells (step 7 rules)** — all cost mana and can only be cast while the Sage is at the academy:
+- **Heal** (Healing, 150 mana) — fully heals one injured student.
+- **Revive** (Healing, 1000 mana) — brings a fallen student back exactly as they were; takes all of a day's mana.
+- **Raise** (Necromancy, 200 mana) — raises a fallen student as undead; −5 fame (never below 0).
+- **Teleport Guard** (Teleport, 300 mana) — cast on a planned raid. If the party loses, nobody is hurt or killed (gains are still halved). On a victory the mana is simply spent.
+- **Undead students** need no food (no upkeep) and learn 25% slower.
+
 ### 4.4 Death & Revival
 
 - **Permanent death is possible** for students (mostly on Hard dungeon floors).
@@ -270,7 +277,8 @@ Each step should be playable.
 4. ✅ **Classes** — schedule that grows student stats.
 5. ✅ **Dungeon building** — floors, summon monsters.
 6. ✅ **Student raids** — send a party, auto-battle, loot, injuries.
-7. **Sage spells** — heal, teleport rescue, necromancy.
+7. ✅ **Sage spells** — heal, teleport rescue, necromancy.
+7b. **Sage teaches a class** — the Sage runs his own SSS class in a chosen subject; costs his energy (mana).
 8. **Fame + academy upgrades** — Phase 2 applications.
 9. **Shapeshift + Secret meter.**
 10. **Nobility (Phase 3)** — demands, donations, rivalries.

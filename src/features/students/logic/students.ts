@@ -15,6 +15,7 @@ export const STARTING_STUDENTS: Student[] = [
     stats: { power: 3, magic: 6, mind: 5, agility: 4 },
     teacherId: "teacher-garrick",
     injuredDaysLeft: 0,
+    isUndead: false,
   },
   {
     id: "student-bram",
@@ -27,6 +28,7 @@ export const STARTING_STUDENTS: Student[] = [
     stats: { power: 8, magic: 4, mind: 5, agility: 6 },
     teacherId: "teacher-garrick",
     injuredDaysLeft: 0,
+    isUndead: false,
   },
 ];
 
@@ -34,6 +36,8 @@ export const STARTING_STUDENTS: Student[] = [
 export const STUDENT_DAILY_UPKEEP = 2;
 
 // Total gold needed each day to feed and house every student.
+// The undead don't eat, so they cost nothing.
 export function getStudentUpkeepTotal(students: Student[]): number {
-  return students.length * STUDENT_DAILY_UPKEEP;
+  const livingCount = students.filter((student) => !student.isUndead).length;
+  return livingCount * STUDENT_DAILY_UPKEEP;
 }

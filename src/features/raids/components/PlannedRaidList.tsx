@@ -8,10 +8,19 @@ type PlannedRaidListProps = {
   plannedRaids: PlannedRaid[];
   floors: DungeonFloor[];
   students: Student[];
+  teleportBlockedReason: string | null;
   onCancel: (floorNumber: number) => void;
+  onTeleportGuard: (floorNumber: number) => void;
 };
 
-export function PlannedRaidList({ plannedRaids, floors, students, onCancel }: PlannedRaidListProps) {
+export function PlannedRaidList({
+  plannedRaids,
+  floors,
+  students,
+  teleportBlockedReason,
+  onCancel,
+  onTeleportGuard,
+}: PlannedRaidListProps) {
   return (
     <section aria-labelledby="planned-raids-heading">
       <h2 id="planned-raids-heading" className="mb-2 text-lg font-bold">
@@ -29,7 +38,9 @@ export function PlannedRaidList({ plannedRaids, floors, students, onCancel }: Pl
                 raid={raid}
                 floor={floors.find((floor) => floor.number === raid.floorNumber)}
                 students={students}
+                teleportBlockedReason={teleportBlockedReason}
                 onCancel={onCancel}
+                onTeleportGuard={onTeleportGuard}
               />
             </li>
           ))}

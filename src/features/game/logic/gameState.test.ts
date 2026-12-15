@@ -207,7 +207,7 @@ describe("advanceDay with raids", () => {
   });
 
   it("skips a raid on a floor that no longer exists", () => {
-    const game = { ...createNewGame(), plannedRaids: [{ floorNumber: 7, studentIds: ["student-lina"] }] };
+    const game = { ...createNewGame(), plannedRaids: [{ floorNumber: 7, studentIds: ["student-lina"], hasTeleportGuard: false }] };
     const next = advanceDay(game);
     expect(next.lastDayReport).toContain("Raid on floor 7 was cancelled: the floor is gone.");
     expect(next.plannedRaids).toEqual([]);

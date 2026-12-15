@@ -28,6 +28,7 @@ export function candidateToStudent(candidate: Candidate): Student | null {
     // New students start by studying on their own until the player picks a class.
     teacherId: null,
     injuredDaysLeft: 0,
+    isUndead: false,
   };
 }
 

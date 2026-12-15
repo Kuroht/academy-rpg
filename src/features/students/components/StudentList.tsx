@@ -3,12 +3,28 @@ import { FallenList } from "./FallenList";
 import { StudentCard } from "./StudentCard";
 
 // Lists all students (or a friendly message when there are none), then the fallen ones.
+// The spell handlers and blocked reasons come from the game and are passed straight down.
 type StudentListProps = {
   students: Student[];
   fallenStudents: FallenStudent[];
+  healBlockedReason: string | null;
+  reviveBlockedReason: string | null;
+  raiseBlockedReason: string | null;
+  onHeal: (studentId: string) => void;
+  onRevive: (studentId: string) => void;
+  onRaise: (studentId: string) => void;
 };
 
-export function StudentList({ students, fallenStudents }: StudentListProps) {
+export function StudentList({
+  students,
+  fallenStudents,
+  healBlockedReason,
+  reviveBlockedReason,
+  raiseBlockedReason,
+  onHeal,
+  onRevive,
+  onRaise,
+}: StudentListProps) {
   return (
     <div>
       {students.length === 0 ? (
@@ -19,12 +35,22 @@ export function StudentList({ students, fallenStudents }: StudentListProps) {
         <ul aria-label="Students" className="flex flex-col gap-3">
           {students.map((student) => (
             <li key={student.id}>
-              <StudentCard student={student} />
+              <StudentCard
+                student={student}
+                healBlockedReason={healBlockedReason}
+                onHeal={onHeal}
+              />
             </li>
           ))}
         </ul>
       )}
-      <FallenList fallenStudents={fallenStudents} />
+      <FallenList
+        fallenStudents={fallenStudents}
+        reviveBlockedReason={reviveBlockedReason}
+        raiseBlockedReason={raiseBlockedReason}
+        onRevive={onRevive}
+        onRaise={onRaise}
+      />
     </div>
   );
 }

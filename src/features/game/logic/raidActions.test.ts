@@ -18,7 +18,7 @@ describe("planRaid", () => {
   it("adds a planned raid", () => {
     const next = planRaid(makeGame(), 1, ["student-lina", "student-bram"]);
     expect(next.plannedRaids).toEqual([
-      { floorNumber: 1, studentIds: ["student-lina", "student-bram"] },
+      { floorNumber: 1, studentIds: ["student-lina", "student-bram"], hasTeleportGuard: false },
     ]);
   });
 
