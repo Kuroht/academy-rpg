@@ -35,6 +35,16 @@ describe("createNewGame", () => {
     expect(first.students[0]).not.toBe(second.students[0]);
     expect(first.teachers).not.toBe(second.teachers);
   });
+
+  it("starts with one empty floor and gives each game its own dungeon", () => {
+    const first = createNewGame();
+    const second = createNewGame();
+    expect(first.dungeon.floors).toHaveLength(1);
+    expect(first.nextMonsterNumber).toBe(1);
+    expect(first.dungeon).not.toBe(second.dungeon);
+    expect(first.dungeon.floors[0]).not.toBe(second.dungeon.floors[0]);
+    expect(first.dungeon.floors[0].monsters).not.toBe(second.dungeon.floors[0].monsters);
+  });
 });
 
 describe("advanceDay", () => {

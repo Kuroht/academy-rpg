@@ -6,7 +6,12 @@ import {
   rejectCandidate,
   sendSageOnExpedition,
 } from "../logic/gameActions";
+import { digFloor, dismissMonster, setFloorDangerLevel, summonMonster } from "../logic/dungeonActions";
 import { advanceDay, createNewGame } from "../logic/gameState";
+import type { DangerLevel, FloorTheme } from "../../dungeon";
+
+// Everything useGame gives the screen: the game state plus the actions. Used to pass it down.
+export type GameController = ReturnType<typeof useGame>;
 
 // Holds the current game state and exposes the actions the player can take.
 // The rules themselves live in logic/ so they can be tested without React.
@@ -40,5 +45,33 @@ export function useGame() {
     setGame((currentGame) => assignStudentToClass(currentGame, studentId, teacherId));
   }
 
-  return { game, endDay, travelTo, appraise, accept, reject, assignClass };
+  function dig(theme: FloorTheme) {
+    setGame((currentGame) => digFloor(currentGame, theme));
+  }
+
+  function summon(floorNumber: number, speciesId: string) {
+    setGame((currentGame) => summonMonster(currentGame, floorNumber, speciesId));
+  }
+
+  function dismiss(floorNumber: number, speciesId: string) {
+    setGame((currentGame) => dismissMonster(currentGame, floorNumber, speciesId));
+  }
+
+  function setDanger(floorNumber: number, dangerLevel: DangerLevel) {
+    setGame((currentGame) => setFloorDangerLevel(currentGame, floorNumber, dangerLevel));
+  }
+
+  return {
+    game,
+    endDay,
+    travelTo,
+    appraise,
+    accept,
+    reject,
+    assignClass,
+    dig,
+    summon,
+    dismiss,
+    setDanger,
+  };
 }

@@ -2,6 +2,8 @@
 // Every new system (students, dungeon...) will add its part here and to advanceDay.
 import { getSchoolDate } from "../../calendar";
 import { runClassesDay } from "../../classes";
+import { STARTING_DUNGEON } from "../../dungeon";
+import type { Dungeon } from "../../dungeon";
 import { applyDailyEconomy, STARTING_RESOURCES } from "../../economy";
 import type { DailyCost, Resources } from "../../economy";
 import { generateCandidates } from "../../recruitment";
@@ -21,6 +23,8 @@ export type GameState = {
   expedition: SageExpedition | null; // null = the Sage is at the academy
   candidates: Candidate[]; // possible recruits waiting for the Sage's decision
   nextRecruitNumber: number; // used to give every candidate a unique id
+  dungeon: Dungeon; // the training dungeon the Sage builds in his lair
+  nextMonsterNumber: number; // used to give every monster a unique id
   lastDayReport: string[]; // what happened during the day that just ended
 };
 
@@ -35,6 +39,11 @@ export function createNewGame(): GameState {
     expedition: null,
     candidates: [],
     nextRecruitNumber: 1,
+    // Copy each floor and its monster list so games don't share the starting dungeon.
+    dungeon: {
+      floors: STARTING_DUNGEON.floors.map((floor) => ({ ...floor, monsters: [...floor.monsters] })),
+    },
+    nextMonsterNumber: 1,
     // Story text: keep these names in sync with STARTING_STUDENTS and STARTING_TEACHERS.
     lastDayReport: [
       "The Sage opens the doors of his new academy.",
@@ -66,6 +75,8 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
     expedition: expeditionDay.expedition,
     candidates: [...state.candidates, ...expeditionDay.newCandidates],
     nextRecruitNumber: state.nextRecruitNumber + expeditionDay.newCandidates.length,
+    dungeon: state.dungeon,
+    nextMonsterNumber: state.nextMonsterNumber,
     lastDayReport: [
       ...economy.reportLines,
       ...classesDay.reportLines,

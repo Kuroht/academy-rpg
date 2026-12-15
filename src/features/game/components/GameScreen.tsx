@@ -1,20 +1,15 @@
 import { useState } from "react";
 import { CalendarDisplay } from "../../calendar";
-import { ClassesPanel } from "../../classes";
 import { ResourceBar } from "../../economy";
-import { RecruitList } from "../../recruitment";
-import { StudentList } from "../../students";
-import { TeacherList } from "../../teachers";
-import { WorldPanel, WORLD_LOCATIONS } from "../../world";
 import { useGame } from "../hooks/useGame";
 import { GameTabs } from "./GameTabs";
 import type { GameTab } from "./GameTabs";
-import { OverviewPanel } from "./OverviewPanel";
+import { TabContent } from "./TabContent";
 
 // The main game screen: date and resources always visible, with tabs for the rest.
 export function GameScreen() {
-  const { game, endDay, travelTo, appraise, accept, reject, assignClass } =
-    useGame();
+  const controller = useGame();
+  const { game } = controller;
   // Which tab is open is only a screen detail, so it stays here and not in the game state.
   const [activeTab, setActiveTab] = useState<GameTab>("overview");
 
@@ -36,31 +31,7 @@ export function GameScreen() {
         onSelectTab={setActiveTab}
       />
 
-      {activeTab === "overview" && (
-        <OverviewPanel reportLines={game.lastDayReport} onEndDay={endDay} />
-      )}
-      {activeTab === "students" && <StudentList students={game.students} />}
-      {activeTab === "teachers" && <TeacherList teachers={game.teachers} />}
-      {activeTab === "classes" && (
-        <ClassesPanel students={game.students} teachers={game.teachers} onAssign={assignClass} />
-      )}
-      {activeTab === "world" && (
-        <WorldPanel
-          locations={WORLD_LOCATIONS}
-          gold={game.resources.gold}
-          expedition={game.expedition}
-          onTravel={travelTo}
-        />
-      )}
-      {activeTab === "recruits" && (
-        <RecruitList
-          candidates={game.candidates}
-          mana={game.resources.mana}
-          onAppraise={appraise}
-          onAccept={accept}
-          onReject={reject}
-        />
-      )}
+      <TabContent activeTab={activeTab} controller={controller} />
     </main>
   );
 }

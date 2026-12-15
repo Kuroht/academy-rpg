@@ -255,7 +255,7 @@ Each step should be playable.
 2. ✅ **Students + teachers** — view lists, basic stats.
 3. ✅ **World expeditions + recruitment (Phase 1)** — Sage finds recruits; Appraisal reveals talent.
 4. ✅ **Classes** — schedule that grows student stats.
-5. **Dungeon building** — floors, summon monsters.
+5. ✅ **Dungeon building** — floors, summon monsters.
 6. **Student expeditions** — send a party, auto-battle, loot, injuries.
 7. **Sage spells** — heal, teleport rescue, necromancy.
 8. **Fame + academy upgrades** — Phase 2 applications.
