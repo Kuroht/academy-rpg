@@ -8,7 +8,7 @@ export type Resources = {
 
 // The Sage starts with a small part of his Dragon Hoard and his huge Dragon Mana pool.
 export const STARTING_RESOURCES: Resources = {
-  gold: 500,
+  gold: 1000,
   mana: 1000,
   maxMana: 1000,
 };
@@ -22,17 +22,43 @@ export type DailyEconomyResult = {
   reportLines: string[]; // short messages shown to the player, e.g. "Paid 10 gold upkeep"
 };
 
+// An extra cost from another system (teacher salaries, student food...).
+// Other features describe their costs this way so economy does not need to know about them.
+export type DailyCost = {
+  label: string; // e.g. "teacher salaries"
+  amount: number; // gold per day
+};
+
 // Applies one day of income and costs, and refills the Sage's mana.
-export function applyDailyEconomy(resources: Resources): DailyEconomyResult {
+// The academy upkeep is paid first, then each extra cost in the order given.
+// TODO: unpaid costs have no consequence yet (e.g. unhappy teachers, hungry students).
+export function applyDailyEconomy(
+  resources: Resources,
+  dailyCosts: DailyCost[],
+): DailyEconomyResult {
   const reportLines: string[] = [];
+  let gold = resources.gold;
 
   // Pay what we can. Gold never goes below zero.
-  const upkeepPaid = Math.min(resources.gold, DAILY_ACADEMY_UPKEEP);
-  const gold = resources.gold - upkeepPaid;
+  const upkeepPaid = Math.min(gold, DAILY_ACADEMY_UPKEEP);
+  gold -= upkeepPaid;
   reportLines.push(`Paid ${upkeepPaid} gold for academy upkeep.`);
 
   if (upkeepPaid < DAILY_ACADEMY_UPKEEP) {
     reportLines.push("The hoard is empty! Upkeep could not be fully paid.");
+  }
+
+  for (const cost of dailyCosts) {
+    // Nothing to pay (e.g. no teachers yet), so nothing to report.
+    if (cost.amount === 0) continue;
+
+    const amountPaid = Math.min(gold, cost.amount);
+    gold -= amountPaid;
+    reportLines.push(`Paid ${amountPaid} gold for ${cost.label}.`);
+
+    if (amountPaid < cost.amount) {
+      reportLines.push(`The hoard is empty! The ${cost.label} could not be fully paid.`);
+    }
   }
 
   // Dragon Mana is a cheat skill: it fully refills every night.

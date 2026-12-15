@@ -1,11 +1,18 @@
+import { useState } from "react";
 import { CalendarDisplay } from "../../calendar";
 import { ResourceBar } from "../../economy";
+import { StudentList } from "../../students";
+import { TeacherList } from "../../teachers";
 import { useGame } from "../hooks/useGame";
-import { DayReport } from "./DayReport";
+import { GameTabs } from "./GameTabs";
+import type { GameTab } from "./GameTabs";
+import { OverviewPanel } from "./OverviewPanel";
 
-// The main game screen: date, resources, what happened, and the End Day button.
+// The main game screen: date and resources always visible, with tabs for the rest.
 export function GameScreen() {
   const { game, endDay } = useGame();
+  // Which tab is open is only a screen detail, so it stays here and not in the game state.
+  const [activeTab, setActiveTab] = useState<GameTab>("overview");
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-4">
@@ -16,15 +23,19 @@ export function GameScreen() {
 
       <CalendarDisplay day={game.day} />
       <ResourceBar resources={game.resources} />
-      <DayReport reportLines={game.lastDayReport} />
 
-      <button
-        type="button"
-        onClick={endDay}
-        className="rounded-lg bg-violet-600 px-6 py-3 text-lg font-bold hover:bg-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-300"
-      >
-        End Day
-      </button>
+      <GameTabs
+        activeTab={activeTab}
+        studentCount={game.students.length}
+        teacherCount={game.teachers.length}
+        onSelectTab={setActiveTab}
+      />
+
+      {activeTab === "overview" && (
+        <OverviewPanel reportLines={game.lastDayReport} onEndDay={endDay} />
+      )}
+      {activeTab === "students" && <StudentList students={game.students} />}
+      {activeTab === "teachers" && <TeacherList teachers={game.teachers} />}
     </main>
   );
 }
