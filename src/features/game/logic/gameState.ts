@@ -1,19 +1,20 @@
 // The whole game in one object, plus the rule for ending a day.
 // Every new system (students, dungeon...) will add its part here and to advanceDay.
 import { getSchoolDate } from "../../calendar";
-import { runClassesDay } from "../../classes";
 import { STARTING_DUNGEON } from "../../dungeon";
 import type { Dungeon } from "../../dungeon";
 import { applyDailyEconomy, STARTING_RESOURCES } from "../../economy";
 import type { DailyCost, Resources } from "../../economy";
-import { generateCandidates } from "../../recruitment";
+import type { PlannedRaid } from "../../raids";
 import type { Candidate, RandomFunction } from "../../recruitment";
-import { getStudentUpkeepTotal, STARTING_STUDENTS } from "../../students";
-import type { Student } from "../../students";
+import { getStudentUpkeepTotal, healStudents, STARTING_STUDENTS } from "../../students";
+import type { FallenStudent, Student } from "../../students";
 import { getTeacherSalaryTotal, STARTING_TEACHERS } from "../../teachers";
 import type { Teacher } from "../../teachers";
-import { advanceExpedition, findLocation } from "../../world";
 import type { SageExpedition } from "../../world";
+import { runClassesForAttendees } from "./runClassesForAttendees";
+import { runExpeditionDay } from "./runExpeditionDay";
+import { runRaidsDay } from "./runRaidsDay";
 
 export type GameState = {
   day: number;
@@ -25,6 +26,8 @@ export type GameState = {
   nextRecruitNumber: number; // used to give every candidate a unique id
   dungeon: Dungeon; // the training dungeon the Sage builds in his lair
   nextMonsterNumber: number; // used to give every monster a unique id
+  plannedRaids: PlannedRaid[]; // student parties that go into the dungeon when the day ends
+  fallenStudents: FallenStudent[]; // students who died in raids
   lastDayReport: string[]; // what happened during the day that just ended
 };
 
@@ -44,6 +47,8 @@ export function createNewGame(): GameState {
       floors: STARTING_DUNGEON.floors.map((floor) => ({ ...floor, monsters: [...floor.monsters] })),
     },
     nextMonsterNumber: 1,
+    plannedRaids: [],
+    fallenStudents: [],
     // Story text: keep these names in sync with STARTING_STUDENTS and STARTING_TEACHERS.
     lastDayReport: [
       "The Sage opens the doors of his new academy.",
@@ -54,69 +59,54 @@ export function createNewGame(): GameState {
 
 // Ends the current day: runs every daily system and moves to the next day.
 // Returns a NEW state; the old one is never changed.
-// `random` is only used for finding recruits; tests pass a fixed one.
+// `random` is used for raid battles and for finding recruits; tests pass a fixed one.
+// Order: heal, economy, classes, raids, Sage expedition, then the raid plans are cleared.
 export function advanceDay(state: GameState, random: RandomFunction = Math.random): GameState {
+  // Injuries heal first, so a student on their last injured day can join class and raids today.
+  // (So an "N days" injury keeps a student out of raids for N days, but out of class for N-1.)
+  const healedStudents = healStudents(state.students);
+
   // Each system tells the economy what it costs today. Order = the order they are paid.
   const dailyCosts: DailyCost[] = [
     { label: "teacher salaries", amount: getTeacherSalaryTotal(state.teachers) },
-    { label: "student food and lodging", amount: getStudentUpkeepTotal(state.students) },
+    { label: "student food and lodging", amount: getStudentUpkeepTotal(healedStudents) },
   ];
   const economy = applyDailyEconomy(state.resources, dailyCosts);
   // Classes run for the day that is ending; Restday is a day off.
   const isRestday = getSchoolDate(state.day).weekdayName === "Restday";
-  const classesDay = runClassesDay(state.students, state.teachers, isRestday);
-  const expeditionDay = runExpeditionDay(state, random);
+  const classesDay = runClassesForAttendees(
+    healedStudents,
+    state.teachers,
+    state.plannedRaids,
+    isRestday,
+  );
+  const raidsDay = runRaidsDay(
+    classesDay.students,
+    state.plannedRaids,
+    state.dungeon.floors,
+    state.day,
+    random,
+  );
+  const expeditionDay = runExpeditionDay(state.expedition, state.nextRecruitNumber, random);
 
   return {
     day: state.day + 1,
-    resources: economy.resources,
-    students: classesDay.students,
+    // Raid loot is added after the daily costs, so it can't be eaten by today's upkeep.
+    resources: { ...economy.resources, gold: economy.resources.gold + raidsDay.goldEarned },
+    students: raidsDay.students,
     teachers: state.teachers,
     expedition: expeditionDay.expedition,
     candidates: [...state.candidates, ...expeditionDay.newCandidates],
     nextRecruitNumber: state.nextRecruitNumber + expeditionDay.newCandidates.length,
     dungeon: state.dungeon,
     nextMonsterNumber: state.nextMonsterNumber,
+    plannedRaids: [],
+    fallenStudents: [...state.fallenStudents, ...raidsDay.newFallen],
     lastDayReport: [
       ...economy.reportLines,
       ...classesDay.reportLines,
+      ...raidsDay.reportLines,
       ...expeditionDay.reportLines,
     ],
   };
-}
-
-type ExpeditionDayResult = {
-  expedition: SageExpedition | null;
-  newCandidates: Candidate[];
-  reportLines: string[];
-};
-
-// One day of the Sage's trip (if he is on one): still travelling, or back with recruits.
-function runExpeditionDay(state: GameState, random: RandomFunction): ExpeditionDayResult {
-  if (state.expedition === null) {
-    return { expedition: null, newCandidates: [], reportLines: [] };
-  }
-
-  const result = advanceExpedition(state.expedition);
-  const location = findLocation(state.expedition.locationId);
-  // An unknown location should never happen; if it does, the trip simply ends.
-  if (!location) {
-    return {
-      expedition: null,
-      newCandidates: [],
-      reportLines: ["The Sage got lost and returns empty-handed."],
-    };
-  }
-
-  if (result.expedition) {
-    const daysLeft = result.expedition.daysLeft;
-    const dayWord = daysLeft === 1 ? "day" : "days";
-    const line = `The Sage is travelling to ${location.name} (${daysLeft} ${dayWord} left).`;
-    return { expedition: result.expedition, newCandidates: [], reportLines: [line] };
-  }
-
-  const newCandidates = generateCandidates(location, random, state.nextRecruitNumber);
-  const recruitWord = newCandidates.length === 1 ? "recruit" : "recruits";
-  const line = `The Sage returns from ${location.name} with ${newCandidates.length} possible ${recruitWord}.`;
-  return { expedition: null, newCandidates, reportLines: [line] };
 }

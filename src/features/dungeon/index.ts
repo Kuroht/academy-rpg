@@ -3,6 +3,7 @@ export { DungeonPanel } from "./components/DungeonPanel";
 export {
   createFloor,
   getDigManaCost,
+  getFloorPower,
   getSummonableSpecies,
   MAX_MONSTERS_PER_FLOOR,
   STARTING_DUNGEON,

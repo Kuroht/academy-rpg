@@ -31,6 +31,7 @@ function makeStudent(id: string, teacherId: string | null): Student {
     level: 1,
     stats: { power: 5, magic: 5, mind: 5, agility: 5 },
     teacherId,
+    injuredDaysLeft: 0,
   };
 }
 

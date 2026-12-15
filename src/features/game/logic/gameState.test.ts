@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { sendSageOnExpedition } from "./gameActions";
 import { advanceDay, createNewGame } from "./gameState";
+import type { GameState } from "./gameState";
+import { planRaid } from "./raidActions";
 
 describe("createNewGame", () => {
   it("starts on day 1 with full mana", () => {
@@ -139,5 +141,75 @@ describe("advanceDay with an expedition", () => {
   it("adds no expedition lines when the Sage is at home", () => {
     const next = advanceDay(createNewGame(), lowRandom);
     expect(next.lastDayReport.some((line) => line.includes("Sage"))).toBe(false);
+  });
+});
+
+describe("advanceDay with raids", () => {
+  // Floor 1 with 6 kobolds (power 30). Lina has combat power 3 + 6 + 4.5 = 13.5, so she loses.
+  const kobolds = Array.from({ length: 6 }, (_, index) => ({ id: `m-${index}`, speciesId: "kobold" }));
+  const withMonsters = (game: GameState, danger: "Normal" | "Hard" = "Normal"): GameState => ({
+    ...game,
+    dungeon: { floors: [{ ...game.dungeon.floors[0], dangerLevel: danger, monsters: kobolds }] },
+  });
+  const strongLina = (game: GameState): GameState => ({
+    ...game,
+    students: game.students.map((student) =>
+      student.id === "student-lina"
+        ? { ...student, stats: { power: 40, magic: 40, mind: 40, agility: 40 } }
+        : student,
+    ),
+  });
+  // Luck 1.0 (0.5), then "unhurt" (0.99).
+  const winningRandom = () => 0.5;
+
+  it("heals one injury day per day", () => {
+    const hurt = { ...createNewGame() };
+    hurt.students = hurt.students.map((student) => ({ ...student, injuredDaysLeft: 2 }));
+    expect(advanceDay(hurt).students.map((student) => student.injuredDaysLeft)).toEqual([1, 1]);
+  });
+
+  it("keeps injured and raiding students out of class", () => {
+    const game = planRaid(withMonsters(createNewGame()), 1, ["student-lina"]);
+    const hurtBram = {
+      ...game,
+      students: game.students.map((student) =>
+        student.id === "student-bram" ? { ...student, injuredDaysLeft: 3 } : student,
+      ),
+    };
+    const next = advanceDay(hurtBram, () => 0.99);
+    const bram = next.students.find((student) => student.id === "student-bram");
+    expect(bram?.stats).toEqual(hurtBram.students[1].stats);
+    expect(next.lastDayReport.some((line) => line.includes("taught Combat"))).toBe(false);
+  });
+
+  it("adds raid gold, clears the plans and reports in order", () => {
+    const game = planRaid(strongLina(withMonsters(createNewGame())), 1, ["student-lina"]);
+    const next = advanceDay(game, winningRandom);
+    // 1000 - 10 - 15 - 4 upkeep + 30 loot
+    expect(next.resources.gold).toBe(1000 - 29 + 30);
+    expect(next.plannedRaids).toEqual([]);
+    const lines = next.lastDayReport;
+    const raidIndex = lines.findIndex((line) => line.startsWith("Raid on floor 1"));
+    expect(lines.findIndex((line) => line.includes("Paid"))).toBeLessThan(
+      lines.findIndex((line) => line.includes("taught Combat")),
+    );
+    expect(lines.findIndex((line) => line.includes("taught Combat"))).toBeLessThan(raidIndex);
+  });
+
+  it("moves students who died to the fallen list", () => {
+    const game = planRaid(withMonsters(createNewGame(), "Hard"), 1, ["student-lina"]);
+    // Lina loses, is injured (0.1) and dies (0.1).
+    const next = advanceDay(game, () => 0.1);
+    expect(next.students.map((student) => student.id)).toEqual(["student-bram"]);
+    expect(next.fallenStudents).toHaveLength(1);
+    expect(next.fallenStudents[0]).toMatchObject({ diedOnDay: 1, floorNumber: 1 });
+    expect(next.fallenStudents[0].student.id).toBe("student-lina");
+  });
+
+  it("skips a raid on a floor that no longer exists", () => {
+    const game = { ...createNewGame(), plannedRaids: [{ floorNumber: 7, studentIds: ["student-lina"] }] };
+    const next = advanceDay(game);
+    expect(next.lastDayReport).toContain("Raid on floor 7 was cancelled: the floor is gone.");
+    expect(next.plannedRaids).toEqual([]);
   });
 });

@@ -18,4 +18,13 @@ export type Student = {
   level: number;
   stats: StudentStats;
   teacherId: string | null; // the teacher whose class the student attends; null = self-study
+  injuredDaysLeft: number; // 0 = healthy; injured students can't attend class or raid
+};
+
+// A student who died in a raid. Kept in a memorial list, shown on the Students tab.
+// Lives here (not in raids) because it just wraps a Student and the Students tab displays it.
+export type FallenStudent = {
+  student: Student;
+  diedOnDay: number;
+  floorNumber: number;
 };

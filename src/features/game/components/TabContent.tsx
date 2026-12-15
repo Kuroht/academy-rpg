@@ -1,5 +1,6 @@
 import { ClassesPanel } from "../../classes";
 import { DungeonPanel } from "../../dungeon";
+import { RaidPanel } from "../../raids";
 import { RecruitList } from "../../recruitment";
 import { StudentList } from "../../students";
 import { TeacherList } from "../../teachers";
@@ -20,7 +21,7 @@ export function TabContent({ activeTab, controller }: TabContentProps) {
   if (activeTab === "overview") {
     return <OverviewPanel reportLines={game.lastDayReport} onEndDay={controller.endDay} />;
   }
-  if (activeTab === "students") return <StudentList students={game.students} />;
+  if (activeTab === "students") return <StudentList students={game.students} fallenStudents={game.fallenStudents} />;
   if (activeTab === "teachers") return <TeacherList teachers={game.teachers} />;
   if (activeTab === "classes") {
     return (
@@ -41,6 +42,17 @@ export function TabContent({ activeTab, controller }: TabContentProps) {
         onSummon={controller.summon}
         onDismiss={controller.dismiss}
         onSetDanger={controller.setDanger}
+      />
+    );
+  }
+  if (activeTab === "raids") {
+    return (
+      <RaidPanel
+        floors={game.dungeon.floors}
+        students={game.students}
+        plannedRaids={game.plannedRaids}
+        onPlan={controller.planRaid}
+        onCancel={controller.cancelRaid}
       />
     );
   }

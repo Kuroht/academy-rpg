@@ -2,6 +2,7 @@
 // Plain TypeScript, no React.
 import { getRankIndex } from "../../../shared/lib/ranks";
 import type { Rank } from "../../../shared/lib/ranks";
+import { getTalentMultiplier } from "../../students";
 import type { Student, StudentStats } from "../../students";
 import type { Teacher } from "../../teachers";
 import { SUBJECT_STATS } from "./subjects";
@@ -16,11 +17,6 @@ const ALL_STATS: (keyof StudentStats)[] = ["power", "magic", "mind", "agility"];
 // A better teacher teaches faster: F is x1, SSS is x9.
 function getTeacherMultiplier(teacherRank: Rank): number {
   return getRankIndex(teacherRank) + 1;
-}
-
-// A student with more talent learns faster: F is x0.5, S is x2, SSS is x2.5.
-function getTalentMultiplier(talentRank: Rank): number {
-  return 0.5 + getRankIndex(talentRank) * 0.25;
 }
 
 // How many students attend this teacher's class.

@@ -27,6 +27,7 @@ export function candidateToStudent(candidate: Candidate): Student | null {
     stats: { ...candidate.stats },
     // New students start by studying on their own until the player picks a class.
     teacherId: null,
+    injuredDaysLeft: 0,
   };
 }
 

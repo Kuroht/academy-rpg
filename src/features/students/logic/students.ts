@@ -14,6 +14,7 @@ export const STARTING_STUDENTS: Student[] = [
     level: 1,
     stats: { power: 3, magic: 6, mind: 5, agility: 4 },
     teacherId: "teacher-garrick",
+    injuredDaysLeft: 0,
   },
   {
     id: "student-bram",
@@ -25,6 +26,7 @@ export const STARTING_STUDENTS: Student[] = [
     level: 1,
     stats: { power: 8, magic: 4, mind: 5, agility: 6 },
     teacherId: "teacher-garrick",
+    injuredDaysLeft: 0,
   },
 ];
 

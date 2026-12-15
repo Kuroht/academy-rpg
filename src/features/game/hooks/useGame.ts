@@ -8,6 +8,7 @@ import {
 } from "../logic/gameActions";
 import { digFloor, dismissMonster, setFloorDangerLevel, summonMonster } from "../logic/dungeonActions";
 import { advanceDay, createNewGame } from "../logic/gameState";
+import { cancelRaid as cancelRaidAction, planRaid as planRaidAction } from "../logic/raidActions";
 import type { DangerLevel, FloorTheme } from "../../dungeon";
 
 // Everything useGame gives the screen: the game state plus the actions. Used to pass it down.
@@ -61,6 +62,14 @@ export function useGame() {
     setGame((currentGame) => setFloorDangerLevel(currentGame, floorNumber, dangerLevel));
   }
 
+  function planRaid(floorNumber: number, studentIds: string[]) {
+    setGame((currentGame) => planRaidAction(currentGame, floorNumber, studentIds));
+  }
+
+  function cancelRaid(floorNumber: number) {
+    setGame((currentGame) => cancelRaidAction(currentGame, floorNumber));
+  }
+
   return {
     game,
     endDay,
@@ -73,5 +82,7 @@ export function useGame() {
     summon,
     dismiss,
     setDanger,
+    planRaid,
+    cancelRaid,
   };
 }

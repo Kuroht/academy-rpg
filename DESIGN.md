@@ -144,6 +144,19 @@ Spells cost mana. Mana is limited each day, so every cast is a choice.
 - **Dungeon core** — the heart of the lair. Upgrading it unlocks deeper floors.
 - **Intruders** — outside adventurers and thieves sneak in looking for the Dragon Hoard.
 
+### Raids (step 6 rules)
+
+Student dungeon trips are called **raids** in code and UI (the Sage's world trips are "expeditions").
+
+- **Planning:** during the day, 1–4 healthy students are planned onto a floor (one raid per floor, a student in one raid at a time). Allowed while the Sage is away. Raids run when the day ends, in floor order.
+- **Strength:** student combat power = power + magic + (mind + agility) / 2. Monster power = floor power × danger multiplier (Easy 0.7, Normal 1, Hard 1.5). An empty floor means no battle.
+- **Result:** luck = 0.75 + random × 0.5; victory if (party power / monster power) × luck ≥ 1.
+- **Gains:** each member gets 0.02 × monster power × talent multiplier in power, magic and agility (half on defeat). The floor theme's stat gets 50% extra (Cave power, Fire Cave and Undead Tomb magic, Flooded Crypt and Crystal Maze mind, Forest Field agility).
+- **Loot:** victory gives gold equal to the monster power (rounded); defeat gives none.
+- **Injuries:** each member is injured with 5% (Easy), 15% (Normal) or 30% (Hard), doubled on defeat. Injury lasts 3 days (5 on Hard). Injured students skip classes and raids and heal one day per End Day.
+- **Death:** only on Hard AND defeat: an injured student dies with 25% chance. The dead appear under "Fallen" on the Students tab.
+- **End Day order:** heal, economy, classes (healthy, non-raiding students only), raids, Sage expedition. Report in that order.
+
 ### 5.2.1 Floors & Monsters
 
 The dungeon has **many floors** (100+, and endless after that, since there is no level cap).
@@ -234,7 +247,7 @@ src/
     classes/
     academy/        # buildings, rooms, upgrades
     dungeon/        # floors, monsters, traps (building)
-    expeditions/    # student parties in the dungeon
+    raids/          # student parties in the dungeon
     nobility/
     fame/
     events/
@@ -256,7 +269,7 @@ Each step should be playable.
 3. ✅ **World expeditions + recruitment (Phase 1)** — Sage finds recruits; Appraisal reveals talent.
 4. ✅ **Classes** — schedule that grows student stats.
 5. ✅ **Dungeon building** — floors, summon monsters.
-6. **Student expeditions** — send a party, auto-battle, loot, injuries.
+6. ✅ **Student raids** — send a party, auto-battle, loot, injuries.
 7. **Sage spells** — heal, teleport rescue, necromancy.
 8. **Fame + academy upgrades** — Phase 2 applications.
 9. **Shapeshift + Secret meter.**

@@ -27,6 +27,7 @@ export function StudentCard({ student }: StudentCardProps) {
           </span>
         )}
       </p>
+      <p className="text-slate-300">Status: {getStatusText(student)}</p>
       <p className="mb-3 text-slate-400">{student.background}</p>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile label="Power" value={stats.power} />
@@ -56,4 +57,11 @@ function StatTile({ label, value }: StatTileProps) {
       <dd className="font-bold">{formatStat(value)}</dd>
     </div>
   );
+}
+
+// "Healthy", or how many days of injury are left.
+function getStatusText(student: Student): string {
+  if (student.injuredDaysLeft === 0) return "Healthy";
+  const dayWord = student.injuredDaysLeft === 1 ? "day" : "days";
+  return `Injured (${student.injuredDaysLeft} ${dayWord})`;
 }
