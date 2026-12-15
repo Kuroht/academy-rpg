@@ -133,3 +133,25 @@ describe("castTeleportGuard", () => {
     expect(castTeleportGuard(guarded, 1)).toBe(guarded);
   });
 });
+
+describe("reviving into the Sage's class", () => {
+  it("returns to the Sage's class only if it has a seat", () => {
+    const base = makeGame();
+    const fallenInSage = { ...base.fallenStudents[0].student, teacherId: "sage" };
+    const withSage = {
+      ...base,
+      sageClassSubject: "Fire" as const,
+      fallenStudents: [{ ...base.fallenStudents[0], student: fallenInSage }],
+    };
+    expect(castRevive(withSage, "student-bram").students[1].teacherId).toBe("sage");
+
+    const crowd = Array.from({ length: 3 }, (_, index) => ({
+      ...base.students[0],
+      id: `sage-${index}`,
+      teacherId: "sage",
+    }));
+    const full = { ...withSage, students: [...withSage.students, ...crowd] };
+    const next = castRevive(full, "student-bram");
+    expect(next.students[next.students.length - 1].teacherId).toBeNull();
+  });
+});

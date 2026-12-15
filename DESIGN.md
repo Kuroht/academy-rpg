@@ -98,7 +98,7 @@ Spells cost mana. Mana is limited each day, so every cast is a choice.
 - **Old dragon rivals** — other ancient dragons who knew him long ago. Visitors, threats or comedy.
 - **Earth knowledge** — his past life gives "strange" ideas: exams, school uniforms, a cafeteria menu,
   sports day. Unlocking them gives bonuses and surprises the world.
-- **Sage teaches classes** — he can teach any subject at SSS level, but it costs mana and his time (planned with Sage spells, step 7).
+- **Sage teaches classes** (step 7b) — the player picks a subject on the Sage tab (or "Not teaching"). His class teaches at SSS level but has only 3 seats. At End Day he teaches only if he is home, it is not Restday, and at least 100 mana per student is still unspent (before the nightly refill; mana is not deducted, the cost is keeping it unspent). Otherwise his students study alone and the day report says why. He pays no salary. Clearing the subject moves his students to self-study.
 - *No dragon instincts:* he was human in his past life, so he thinks like a human, not a beast.
 
 ## 5. Academy Growth Phases
@@ -278,7 +278,7 @@ Each step should be playable.
 5. ✅ **Dungeon building** — floors, summon monsters.
 6. ✅ **Student raids** — send a party, auto-battle, loot, injuries.
 7. ✅ **Sage spells** — heal, teleport rescue, necromancy.
-7b. **Sage teaches a class** — the Sage runs his own SSS class in a chosen subject; costs his energy (mana).
+7b. ✅ **Sage teaches a class** — the Sage runs his own SSS class in a chosen subject; costs his energy (mana).
 8. **Fame + academy upgrades** — Phase 2 applications.
 9. **Shapeshift + Secret meter.**
 10. **Nobility (Phase 3)** — demands, donations, rivalries.

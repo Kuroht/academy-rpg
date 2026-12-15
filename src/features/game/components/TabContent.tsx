@@ -1,7 +1,12 @@
-import { ClassesPanel } from "../../classes";
+import {
+  ClassesPanel,
+  countStudentsInClass,
+  createSageTeacher,
+  SAGE_TEACHER_ID,
+} from "../../classes";
 import { DungeonPanel } from "../../dungeon";
 import { RaidPanel } from "../../raids";
-import { getSpellBlockedReason, SpellBook, SPELLS } from "../../sage";
+import { getSpellBlockedReason, SageClassCard, SpellBook, SPELLS } from "../../sage";
 import { RecruitList } from "../../recruitment";
 import { StudentList } from "../../students";
 import { TeacherList } from "../../teachers";
@@ -41,10 +46,16 @@ export function TabContent({ activeTab, controller }: TabContentProps) {
   }
   if (activeTab === "teachers") return <TeacherList teachers={game.teachers} />;
   if (activeTab === "classes") {
+    // The Sage's class is shown like any other, but only while he teaches a subject.
+    // game.teachers itself never holds him, so salaries and the Teachers tab stay correct.
+    const classTeachers =
+      game.sageClassSubject === null
+        ? game.teachers
+        : [...game.teachers, createSageTeacher(game.sageClassSubject)];
     return (
       <ClassesPanel
         students={game.students}
-        teachers={game.teachers}
+        teachers={classTeachers}
         onAssign={controller.assignClass}
       />
     );
@@ -75,7 +86,19 @@ export function TabContent({ activeTab, controller }: TabContentProps) {
       />
     );
   }
-  if (activeTab === "sage") return <SpellBook isAway={isAway} />;
+  if (activeTab === "sage") {
+    return (
+      <div className="flex flex-col gap-3">
+        <SageClassCard
+          subject={game.sageClassSubject}
+          studentCount={countStudentsInClass(game.students, SAGE_TEACHER_ID)}
+          isAway={isAway}
+          onChangeSubject={controller.setSageSubject}
+        />
+        <SpellBook isAway={isAway} />
+      </div>
+    );
+  }
   if (activeTab === "world") {
     return (
       <WorldPanel

@@ -10,17 +10,19 @@ import type { Candidate, RandomFunction } from "../../recruitment";
 import { getStudentUpkeepTotal, healStudents, STARTING_STUDENTS } from "../../students";
 import type { FallenStudent, Student } from "../../students";
 import { getTeacherSalaryTotal, STARTING_TEACHERS } from "../../teachers";
-import type { Teacher } from "../../teachers";
+import type { Teacher, TeacherSubject } from "../../teachers";
 import type { SageExpedition } from "../../world";
-import { runClassesForAttendees } from "./runClassesForAttendees";
+import { getAttendingStudents, runClassesForAttendees } from "./runClassesForAttendees";
 import { runExpeditionDay } from "./runExpeditionDay";
 import { runRaidsDay } from "./runRaidsDay";
+import { getSageLesson } from "./sageLesson";
 
 export type GameState = {
   day: number;
   resources: Resources;
   students: Student[];
   teachers: Teacher[];
+  sageClassSubject: TeacherSubject | null; // what the Sage teaches himself (null = no class)
   expedition: SageExpedition | null; // null = the Sage is at the academy
   candidates: Candidate[]; // possible recruits waiting for the Sage's decision
   nextRecruitNumber: number; // used to give every candidate a unique id
@@ -39,6 +41,7 @@ export function createNewGame(): GameState {
     resources: { ...STARTING_RESOURCES },
     students: STARTING_STUDENTS.map((student) => ({ ...student, stats: { ...student.stats } })),
     teachers: STARTING_TEACHERS.map((teacher) => ({ ...teacher })),
+    sageClassSubject: null,
     expedition: null,
     candidates: [],
     nextRecruitNumber: 1,
@@ -74,9 +77,12 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
   const economy = applyDailyEconomy(state.resources, dailyCosts);
   // Classes run for the day that is ending; Restday is a day off.
   const isRestday = getSchoolDate(state.day).weekdayName === "Restday";
+  // The Sage's class joins the teacher list only on days he really teaches.
+  const attending = getAttendingStudents(healedStudents, state.plannedRaids);
+  const sageLesson = getSageLesson(state, attending, isRestday);
   const classesDay = runClassesForAttendees(
     healedStudents,
-    state.teachers,
+    [...state.teachers, ...sageLesson.teachers],
     state.plannedRaids,
     isRestday,
   );
@@ -95,6 +101,7 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
     resources: { ...economy.resources, gold: economy.resources.gold + raidsDay.goldEarned },
     students: raidsDay.students,
     teachers: state.teachers,
+    sageClassSubject: state.sageClassSubject,
     expedition: expeditionDay.expedition,
     candidates: [...state.candidates, ...expeditionDay.newCandidates],
     nextRecruitNumber: state.nextRecruitNumber + expeditionDay.newCandidates.length,
@@ -105,6 +112,7 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
     lastDayReport: [
       ...economy.reportLines,
       ...classesDay.reportLines,
+      ...sageLesson.reportLines,
       ...raidsDay.reportLines,
       ...expeditionDay.reportLines,
     ],

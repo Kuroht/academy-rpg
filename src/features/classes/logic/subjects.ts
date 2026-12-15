@@ -12,3 +12,7 @@ export const SUBJECT_STATS: Record<TeacherSubject, (keyof StudentStats)[]> = {
   Dark: ["magic", "mind"],
   Alchemy: ["mind"],
 };
+
+// Every subject, for dropdowns. Taken from SUBJECT_STATS so a new subject shows up automatically.
+// The cast is safe because the keys of that record are exactly the TeacherSubject values.
+export const TEACHER_SUBJECTS = Object.keys(SUBJECT_STATS) as TeacherSubject[];

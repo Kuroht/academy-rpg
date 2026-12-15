@@ -5,9 +5,9 @@ import type { Rank } from "../../../shared/lib/ranks";
 import { getLearningMultiplier } from "../../students";
 import type { Student, StudentStats } from "../../students";
 import type { Teacher } from "../../teachers";
+import { getClassCapacity } from "./sageClass";
 import { SUBJECT_STATS } from "./subjects";
 
-export const MAX_STUDENTS_PER_TEACHER = 5;
 export const BASE_DAILY_GAIN = 0.1;
 // Studying alone is slow, but it trains every stat.
 export const SELF_STUDY_DAILY_GAIN = 0.02;
@@ -24,9 +24,9 @@ export function countStudentsInClass(students: Student[], teacherId: string): nu
   return students.filter((student) => student.teacherId === teacherId).length;
 }
 
-// A class has a limited number of seats.
+// A class has a limited number of seats (the Sage's class has fewer).
 export function canJoinClass(students: Student[], teacherId: string): boolean {
-  return countStudentsInClass(students, teacherId) < MAX_STUDENTS_PER_TEACHER;
+  return countStudentsInClass(students, teacherId) < getClassCapacity(teacherId);
 }
 
 // One day of learning. Returns a NEW student; the original is never changed.

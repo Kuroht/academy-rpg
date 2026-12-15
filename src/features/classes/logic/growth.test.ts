@@ -4,10 +4,10 @@ import type { Teacher } from "../../teachers";
 import {
   canJoinClass,
   countStudentsInClass,
-  MAX_STUDENTS_PER_TEACHER,
   runClassesDay,
   trainStudent,
 } from "./growth";
+import { NORMAL_CLASS_CAPACITY } from "./sageClass";
 
 // Rank C teacher = x4. Talent A student = 0.5 + 5 * 0.25 = x1.75.
 // Gain per trained stat = 0.1 * 4 * 1.75 = 0.7.
@@ -117,9 +117,16 @@ describe("class size helpers", () => {
 
   it("allows joining until the class is full", () => {
     expect(canJoinClass(students, "teacher-1")).toBe(true);
-    const fullClass = Array.from({ length: MAX_STUDENTS_PER_TEACHER }, (_, index) =>
+    const fullClass = Array.from({ length: NORMAL_CLASS_CAPACITY }, (_, index) =>
       makeStudent(`s${index}`, "teacher-1"),
     );
     expect(canJoinClass(fullClass, "teacher-1")).toBe(false);
+  });
+
+  it("gives the Sage's class only 3 seats", () => {
+    const sageStudents = (count: number) =>
+      Array.from({ length: count }, (_, index) => makeStudent(`s${index}`, "sage"));
+    expect(canJoinClass(sageStudents(2), "sage")).toBe(true);
+    expect(canJoinClass(sageStudents(3), "sage")).toBe(false);
   });
 });

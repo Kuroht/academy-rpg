@@ -14,8 +14,10 @@ import {
   castRevive as castReviveAction,
   castTeleportGuard as castTeleportGuardAction,
 } from "../logic/spellActions";
+import { setSageClassSubject } from "../logic/sageActions";
 import { cancelRaid as cancelRaidAction, planRaid as planRaidAction } from "../logic/raidActions";
 import type { DangerLevel, FloorTheme } from "../../dungeon";
+import type { TeacherSubject } from "../../teachers";
 
 // Everything useGame gives the screen: the game state plus the actions. Used to pass it down.
 export type GameController = ReturnType<typeof useGame>;
@@ -50,6 +52,10 @@ export function useGame() {
 
   function assignClass(studentId: string, teacherId: string | null) {
     setGame((currentGame) => assignStudentToClass(currentGame, studentId, teacherId));
+  }
+
+  function setSageSubject(subject: TeacherSubject | null) {
+    setGame((currentGame) => setSageClassSubject(currentGame, subject));
   }
 
   function dig(theme: FloorTheme) {
@@ -100,6 +106,7 @@ export function useGame() {
     accept,
     reject,
     assignClass,
+    setSageSubject,
     dig,
     summon,
     dismiss,

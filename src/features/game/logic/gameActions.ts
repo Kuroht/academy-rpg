@@ -10,6 +10,7 @@ import {
 import { canJoinClass } from "../../classes";
 import { findLocation, startExpedition } from "../../world";
 import type { GameState } from "./gameState";
+import { isClassOpen } from "./sageLesson";
 
 // The Sage leaves for a location. Costs gold up front; only one trip at a time.
 export function sendSageOnExpedition(state: GameState, locationId: string): GameState {
@@ -72,7 +73,8 @@ export function rejectCandidate(state: GameState, candidateId: string): GameStat
 }
 
 // Moves a student to a teacher's class, or to self-study when teacherId is null.
-// Not allowed if the student or teacher doesn't exist, or the class is full
+// ("sage" is the Sage's own class, open only while he has a subject.)
+// Not allowed if the student or class doesn't exist, or the class is full
 // (staying in the class they are already in is fine).
 export function assignStudentToClass(
   state: GameState,
@@ -83,8 +85,7 @@ export function assignStudentToClass(
   if (!student) return state;
 
   if (teacherId !== null) {
-    const teacherExists = state.teachers.some((teacher) => teacher.id === teacherId);
-    if (!teacherExists) return state;
+    if (!isClassOpen(state, teacherId)) return state;
     const alreadyInClass = student.teacherId === teacherId;
     if (!alreadyInClass && !canJoinClass(state.students, teacherId)) return state;
   }

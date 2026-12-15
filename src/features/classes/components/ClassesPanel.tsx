@@ -1,6 +1,6 @@
 import type { Student } from "../../students";
 import type { Teacher } from "../../teachers";
-import { MAX_STUDENTS_PER_TEACHER } from "../logic/growth";
+import { getClassCapacity } from "../logic/sageClass";
 import { ClassSection } from "./ClassSection";
 
 // The Classes tab: every teacher's class plus self-study, with a way to move students around.
@@ -34,7 +34,7 @@ export function ClassesPanel({ students, teachers, onAssign }: ClassesPanelProps
       )}
       {teachers.map((teacher) => {
         const classStudents = students.filter((student) => student.teacherId === teacher.id);
-        const title = `${teacher.name} — ${teacher.subject} (${classStudents.length}/${MAX_STUDENTS_PER_TEACHER})`;
+        const title = `${teacher.name} — ${teacher.subject} (${classStudents.length}/${getClassCapacity(teacher.id)})`;
         return (
           <ClassSection
             key={teacher.id}

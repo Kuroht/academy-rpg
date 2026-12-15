@@ -6,6 +6,7 @@ import { getSpellBlockedReason, RAISE_FAME_PENALTY, SPELLS } from "../../sage";
 import type { Spell } from "../../sage";
 import type { FallenStudent, Student } from "../../students";
 import type { GameState } from "./gameState";
+import { isClassOpen } from "./sageLesson";
 
 // True when the Sage is home and has the mana for this spell.
 function canCast(state: GameState, spell: Spell): boolean {
@@ -81,14 +82,14 @@ export function castTeleportGuard(state: GameState, floorNumber: number): GameSt
 }
 
 // The student who comes back: healthy again. They return to their old class only if that
-// teacher still works at the academy AND the class has a free seat; otherwise they study alone.
+// teacher still works at the academy (or the Sage still teaches) AND the class has a free seat; otherwise they study alone.
 function makeReturnedStudent(state: GameState, fallen: FallenStudent): Student {
   const oldTeacherId = fallen.student.teacherId;
   const back = { ...fallen.student, injuredDaysLeft: 0 };
   if (oldTeacherId === null) return back;
 
-  const teacherStillHere = state.teachers.some((teacher) => teacher.id === oldTeacherId);
-  if (!teacherStillHere || !canJoinClass(state.students, oldTeacherId)) {
+  // The Sage's class counts too: it must still be taught and have a seat (3, not 5).
+  if (!isClassOpen(state, oldTeacherId) || !canJoinClass(state.students, oldTeacherId)) {
     return { ...back, teacherId: null };
   }
   return back;

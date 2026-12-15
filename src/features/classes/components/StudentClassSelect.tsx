@@ -1,7 +1,8 @@
 import type { ChangeEvent } from "react";
 import type { Student } from "../../students";
 import type { Teacher } from "../../teachers";
-import { canJoinClass, countStudentsInClass, MAX_STUDENTS_PER_TEACHER } from "../logic/growth";
+import { canJoinClass, countStudentsInClass } from "../logic/growth";
+import { getClassCapacity } from "../logic/sageClass";
 
 // A labelled dropdown to move one student to a class or to self-study.
 // "" is the value for self-study, because a select value must be a string.
@@ -46,7 +47,7 @@ export function StudentClassSelect({
           const isFull = !canJoinClass(students, teacher.id) && student.teacherId !== teacher.id;
           return (
             <option key={teacher.id} value={teacher.id} disabled={isFull}>
-              {teacher.name} — {teacher.subject} ({count}/{MAX_STUDENTS_PER_TEACHER})
+              {teacher.name} — {teacher.subject} ({count}/{getClassCapacity(teacher.id)})
             </option>
           );
         })}
