@@ -17,4 +17,5 @@ export type Student = {
   talentRevealed: boolean; // false until the Sage has appraised the student
   level: number;
   stats: StudentStats;
+  teacherId: string | null; // the teacher whose class the student attends; null = self-study
 };

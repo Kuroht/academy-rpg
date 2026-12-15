@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankUp } from "./ranks";
+import { getRankIndex, rankUp } from "./ranks";
 
 describe("rankUp", () => {
   it("moves up the given number of steps", () => {
@@ -20,5 +20,15 @@ describe("rankUp", () => {
 
   it("never lowers a rank that is already above the maximum", () => {
     expect(rankUp("SS", 1, "S")).toBe("SS");
+  });
+});
+
+describe("getRankIndex", () => {
+  it("is 0 for the weakest rank", () => {
+    expect(getRankIndex("F")).toBe(0);
+  });
+
+  it("is 8 for the strongest rank", () => {
+    expect(getRankIndex("SSS")).toBe(8);
   });
 });

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CalendarDisplay } from "../../calendar";
+import { ClassesPanel } from "../../classes";
 import { ResourceBar } from "../../economy";
 import { RecruitList } from "../../recruitment";
 import { StudentList } from "../../students";
@@ -12,7 +13,8 @@ import { OverviewPanel } from "./OverviewPanel";
 
 // The main game screen: date and resources always visible, with tabs for the rest.
 export function GameScreen() {
-  const { game, endDay, travelTo, appraise, accept, reject } = useGame();
+  const { game, endDay, travelTo, appraise, accept, reject, assignClass } =
+    useGame();
   // Which tab is open is only a screen detail, so it stays here and not in the game state.
   const [activeTab, setActiveTab] = useState<GameTab>("overview");
 
@@ -39,6 +41,9 @@ export function GameScreen() {
       )}
       {activeTab === "students" && <StudentList students={game.students} />}
       {activeTab === "teachers" && <TeacherList teachers={game.teachers} />}
+      {activeTab === "classes" && (
+        <ClassesPanel students={game.students} teachers={game.teachers} onAssign={assignClass} />
+      )}
       {activeTab === "world" && (
         <WorldPanel
           locations={WORLD_LOCATIONS}

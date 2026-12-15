@@ -7,6 +7,7 @@ import {
   candidateToStudent,
   candidateToTeacher,
 } from "../../recruitment";
+import { canJoinClass } from "../../classes";
 import { findLocation, startExpedition } from "../../world";
 import type { GameState } from "./gameState";
 
@@ -67,5 +68,29 @@ export function rejectCandidate(state: GameState, candidateId: string): GameStat
   return {
     ...state,
     candidates: state.candidates.filter((item) => item.id !== candidateId),
+  };
+}
+
+// Moves a student to a teacher's class, or to self-study when teacherId is null.
+// Not allowed if the student or teacher doesn't exist, or the class is full
+// (staying in the class they are already in is fine).
+export function assignStudentToClass(
+  state: GameState,
+  studentId: string,
+  teacherId: string | null,
+): GameState {
+  const student = state.students.find((item) => item.id === studentId);
+  if (!student) return state;
+
+  if (teacherId !== null) {
+    const teacherExists = state.teachers.some((teacher) => teacher.id === teacherId);
+    if (!teacherExists) return state;
+    const alreadyInClass = student.teacherId === teacherId;
+    if (!alreadyInClass && !canJoinClass(state.students, teacherId)) return state;
+  }
+
+  return {
+    ...state,
+    students: state.students.map((item) => (item.id === studentId ? { ...item, teacherId } : item)),
   };
 }

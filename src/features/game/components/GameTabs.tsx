@@ -1,5 +1,5 @@
-// The five screens the player can switch between.
-export type GameTab = "overview" | "students" | "teachers" | "world" | "recruits";
+// The six screens the player can switch between.
+export type GameTab = "overview" | "students" | "teachers" | "classes" | "world" | "recruits";
 
 type GameTabsProps = {
   activeTab: GameTab;
@@ -33,6 +33,11 @@ export function GameTabs({
         label={`Teachers (${teacherCount})`}
         isActive={activeTab === "teachers"}
         onClick={() => onSelectTab("teachers")}
+      />
+      <TabButton
+        label="Classes"
+        isActive={activeTab === "classes"}
+        onClick={() => onSelectTab("classes")}
       />
       <TabButton
         label="World"

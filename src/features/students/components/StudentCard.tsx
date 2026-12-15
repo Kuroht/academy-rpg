@@ -38,6 +38,11 @@ export function StudentCard({ student }: StudentCardProps) {
   );
 }
 
+// Stats grow in small steps now, so show one decimal (e.g. 3.0 or 3.2).
+function formatStat(value: number): string {
+  return value.toFixed(1);
+}
+
 // One stat name with its number. Kept here because only StudentCard uses it.
 type StatTileProps = {
   label: string;
@@ -48,7 +53,7 @@ function StatTile({ label, value }: StatTileProps) {
   return (
     <div className="rounded bg-slate-900 p-2 text-center">
       <dt className="text-sm text-slate-400">{label}</dt>
-      <dd className="font-bold">{value}</dd>
+      <dd className="font-bold">{formatStat(value)}</dd>
     </div>
   );
 }

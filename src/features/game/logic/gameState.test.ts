@@ -61,8 +61,24 @@ describe("advanceDay", () => {
   it("carries students and teachers over to the next day", () => {
     const start = createNewGame();
     const next = advanceDay(start);
-    expect(next.students).toEqual(start.students);
+    expect(next.students.map((student) => student.id)).toEqual(
+      start.students.map((student) => student.id),
+    );
     expect(next.teachers).toEqual(start.teachers);
+  });
+
+  it("grows student stats on a weekday and reports the class", () => {
+    const start = createNewGame();
+    const next = advanceDay(start);
+    expect(next.students[0].stats.power).toBeGreaterThan(start.students[0].stats.power);
+    expect(next.lastDayReport).toContain("Old Garrick taught Combat to 2 students.");
+  });
+
+  it("does not grow student stats on Restday (day 7)", () => {
+    const restday = { ...createNewGame(), day: 7 };
+    const next = advanceDay(restday);
+    expect(next.students[0].stats).toEqual(restday.students[0].stats);
+    expect(next.lastDayReport).toContain("Restday: no classes today.");
   });
 
   it("replaces the report with what happened today", () => {

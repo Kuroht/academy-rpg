@@ -1,5 +1,7 @@
 // The whole game in one object, plus the rule for ending a day.
 // Every new system (students, dungeon...) will add its part here and to advanceDay.
+import { getSchoolDate } from "../../calendar";
+import { runClassesDay } from "../../classes";
 import { applyDailyEconomy, STARTING_RESOURCES } from "../../economy";
 import type { DailyCost, Resources } from "../../economy";
 import { generateCandidates } from "../../recruitment";
@@ -51,17 +53,24 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
     { label: "student food and lodging", amount: getStudentUpkeepTotal(state.students) },
   ];
   const economy = applyDailyEconomy(state.resources, dailyCosts);
+  // Classes run for the day that is ending; Restday is a day off.
+  const isRestday = getSchoolDate(state.day).weekdayName === "Restday";
+  const classesDay = runClassesDay(state.students, state.teachers, isRestday);
   const expeditionDay = runExpeditionDay(state, random);
 
   return {
     day: state.day + 1,
     resources: economy.resources,
-    students: state.students,
+    students: classesDay.students,
     teachers: state.teachers,
     expedition: expeditionDay.expedition,
     candidates: [...state.candidates, ...expeditionDay.newCandidates],
     nextRecruitNumber: state.nextRecruitNumber + expeditionDay.newCandidates.length,
-    lastDayReport: [...economy.reportLines, ...expeditionDay.reportLines],
+    lastDayReport: [
+      ...economy.reportLines,
+      ...classesDay.reportLines,
+      ...expeditionDay.reportLines,
+    ],
   };
 }
 

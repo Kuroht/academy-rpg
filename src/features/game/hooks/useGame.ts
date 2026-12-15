@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   acceptCandidate,
   appraiseCandidateAction,
+  assignStudentToClass,
   rejectCandidate,
   sendSageOnExpedition,
 } from "../logic/gameActions";
@@ -35,5 +36,9 @@ export function useGame() {
     setGame((currentGame) => rejectCandidate(currentGame, candidateId));
   }
 
-  return { game, endDay, travelTo, appraise, accept, reject };
+  function assignClass(studentId: string, teacherId: string | null) {
+    setGame((currentGame) => assignStudentToClass(currentGame, studentId, teacherId));
+  }
+
+  return { game, endDay, travelTo, appraise, accept, reject, assignClass };
 }

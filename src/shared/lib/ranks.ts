@@ -12,3 +12,9 @@ export function rankUp(rank: Rank, steps: number, maxRank: Rank = "SSS"): Rank {
   // A rank that is already above the cap stays as it is: this function never lowers a rank.
   return RANKS[Math.max(cappedIndex, RANKS.indexOf(rank))];
 }
+
+// Position of a rank in the list: F is 0, E is 1 ... SSS is 8.
+// Handy for maths that depends on how high a rank is.
+export function getRankIndex(rank: Rank): number {
+  return RANKS.indexOf(rank);
+}

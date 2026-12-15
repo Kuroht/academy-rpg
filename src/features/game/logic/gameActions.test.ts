@@ -4,6 +4,7 @@ import type { StudentCandidate, TeacherCandidate } from "../../recruitment";
 import {
   acceptCandidate,
   appraiseCandidateAction,
+  assignStudentToClass,
   rejectCandidate,
   sendSageOnExpedition,
 } from "./gameActions";
@@ -124,5 +125,42 @@ describe("rejectCandidate", () => {
   it("does nothing for an unknown candidate", () => {
     const start = gameWithCandidates();
     expect(rejectCandidate(start, "recruit-99")).toBe(start);
+  });
+});
+
+describe("assignStudentToClass", () => {
+  // A game with a second teacher so there is somewhere to move to.
+  function gameWithTwoTeachers(): GameState {
+    const start = createNewGame();
+    const secondTeacher = { ...start.teachers[0], id: "teacher-2", name: "Harl" };
+    return { ...start, teachers: [...start.teachers, secondTeacher] };
+  }
+
+  it("moves a student to another class", () => {
+    const next = assignStudentToClass(gameWithTwoTeachers(), "student-lina", "teacher-2");
+    expect(next.students[0].teacherId).toBe("teacher-2");
+    expect(next.students[1].teacherId).toBe("teacher-garrick");
+  });
+
+  it("moves a student to self-study", () => {
+    const next = assignStudentToClass(gameWithTwoTeachers(), "student-lina", null);
+    expect(next.students[0].teacherId).toBeNull();
+  });
+
+  it("does nothing when the class is full", () => {
+    const start = gameWithTwoTeachers();
+    const fullStudents = Array.from({ length: 5 }, (_, index) => ({
+      ...start.students[0],
+      id: `full-${index}`,
+      teacherId: "teacher-2",
+    }));
+    const full = { ...start, students: [...start.students, ...fullStudents] };
+    expect(assignStudentToClass(full, "student-lina", "teacher-2")).toBe(full);
+  });
+
+  it("does nothing for a missing student or teacher", () => {
+    const start = gameWithTwoTeachers();
+    expect(assignStudentToClass(start, "nobody", "teacher-2")).toBe(start);
+    expect(assignStudentToClass(start, "student-lina", "teacher-99")).toBe(start);
   });
 });

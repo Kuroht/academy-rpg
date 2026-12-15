@@ -34,6 +34,10 @@ describe("appraiseCandidate", () => {
 });
 
 describe("candidateToStudent", () => {
+  it("starts the student in self-study", () => {
+    expect(candidateToStudent(studentCandidate)?.teacherId).toBeNull();
+  });
+
   it("makes a level 1 student with talent hidden when not appraised", () => {
     const student = candidateToStudent(studentCandidate);
     expect(student).toMatchObject({ id: "recruit-1", level: 1, rank: "F", talentRank: "S" });
