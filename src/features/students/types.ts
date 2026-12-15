@@ -12,7 +12,9 @@ export type Student = {
   id: string;
   name: string;
   background: string; // one short story line, e.g. "Orphan found in a burned village"
-  rank: Rank;
+  rank: Rank; // current ability
+  talentRank: Rank; // potential: how strong the student can grow to be
+  talentRevealed: boolean; // false until the Sage has appraised the student
   level: number;
   stats: StudentStats;
 };

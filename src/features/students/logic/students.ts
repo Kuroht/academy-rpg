@@ -2,12 +2,15 @@
 import type { Student } from "../types";
 
 // The Sage's first two disciples, each with a story.
+// The Sage picked them himself, so their talent is already known.
 export const STARTING_STUDENTS: Student[] = [
   {
     id: "student-lina",
     name: "Lina",
     background: "Orphan found in a burned village",
     rank: "F",
+    talentRank: "A",
+    talentRevealed: true,
     level: 1,
     stats: { power: 3, magic: 6, mind: 5, agility: 4 },
   },
@@ -16,6 +19,8 @@ export const STARTING_STUDENTS: Student[] = [
     name: "Bram",
     background: "Runaway blacksmith apprentice",
     rank: "E",
+    talentRank: "B",
+    talentRevealed: true,
     level: 1,
     stats: { power: 8, magic: 4, mind: 5, agility: 6 },
   },

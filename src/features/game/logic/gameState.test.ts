@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sendSageOnExpedition } from "./gameActions";
 import { advanceDay, createNewGame } from "./gameState";
 
 describe("createNewGame", () => {
@@ -18,6 +19,13 @@ describe("createNewGame", () => {
     const game = createNewGame();
     expect(game.students.map((student) => student.name)).toEqual(["Lina", "Bram"]);
     expect(game.teachers.map((teacher) => teacher.name)).toEqual(["Old Garrick"]);
+  });
+
+  it("starts with the Sage at home and no recruits", () => {
+    const game = createNewGame();
+    expect(game.expedition).toBeNull();
+    expect(game.candidates).toEqual([]);
+    expect(game.nextRecruitNumber).toBe(1);
   });
 
   it("gives each new game its own students and teachers", () => {
@@ -67,5 +75,43 @@ describe("advanceDay", () => {
     const start = createNewGame();
     advanceDay(start);
     expect(start.day).toBe(1);
+  });
+});
+
+describe("advanceDay with an expedition", () => {
+  // Always returns 0, which gives 2 student candidates at Ironhold or Tower.
+  const lowRandom = () => 0.99;
+
+  it("reports the trip while the Sage is still travelling", () => {
+    const away = sendSageOnExpedition(createNewGame(), "ruined-tower-of-velm");
+    const next = advanceDay(away, lowRandom);
+    expect(next.expedition).toEqual({ locationId: "ruined-tower-of-velm", daysLeft: 2 });
+    expect(next.lastDayReport).toContain(
+      "The Sage is travelling to Ruined Tower of Velm (2 days left).",
+    );
+    expect(next.candidates).toEqual([]);
+    expect(next.nextRecruitNumber).toBe(1);
+  });
+
+  it("brings back candidates and bumps the recruit number on return", () => {
+    const away = sendSageOnExpedition(createNewGame(), "ashvale");
+    const next = advanceDay(away, lowRandom);
+    expect(next.expedition).toBeNull();
+    expect(next.candidates).toHaveLength(3);
+    expect(next.candidates[0].id).toBe("recruit-1");
+    expect(next.nextRecruitNumber).toBe(4);
+    expect(next.lastDayReport).toContain("The Sage returns from Ashvale with 3 possible recruits.");
+  });
+
+  it("keeps old candidates and continues the id numbers", () => {
+    const first = advanceDay(sendSageOnExpedition(createNewGame(), "ashvale"), lowRandom);
+    const second = advanceDay(sendSageOnExpedition(first, "ashvale"), lowRandom);
+    expect(second.candidates).toHaveLength(6);
+    expect(second.candidates[3].id).toBe("recruit-4");
+  });
+
+  it("adds no expedition lines when the Sage is at home", () => {
+    const next = advanceDay(createNewGame(), lowRandom);
+    expect(next.lastDayReport.some((line) => line.includes("Sage"))).toBe(false);
   });
 });

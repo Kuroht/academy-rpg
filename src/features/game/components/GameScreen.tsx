@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { CalendarDisplay } from "../../calendar";
 import { ResourceBar } from "../../economy";
+import { RecruitList } from "../../recruitment";
 import { StudentList } from "../../students";
 import { TeacherList } from "../../teachers";
+import { WorldPanel, WORLD_LOCATIONS } from "../../world";
 import { useGame } from "../hooks/useGame";
 import { GameTabs } from "./GameTabs";
 import type { GameTab } from "./GameTabs";
@@ -10,7 +12,7 @@ import { OverviewPanel } from "./OverviewPanel";
 
 // The main game screen: date and resources always visible, with tabs for the rest.
 export function GameScreen() {
-  const { game, endDay } = useGame();
+  const { game, endDay, travelTo, appraise, accept, reject } = useGame();
   // Which tab is open is only a screen detail, so it stays here and not in the game state.
   const [activeTab, setActiveTab] = useState<GameTab>("overview");
 
@@ -28,6 +30,7 @@ export function GameScreen() {
         activeTab={activeTab}
         studentCount={game.students.length}
         teacherCount={game.teachers.length}
+        recruitCount={game.candidates.length}
         onSelectTab={setActiveTab}
       />
 
@@ -36,6 +39,23 @@ export function GameScreen() {
       )}
       {activeTab === "students" && <StudentList students={game.students} />}
       {activeTab === "teachers" && <TeacherList teachers={game.teachers} />}
+      {activeTab === "world" && (
+        <WorldPanel
+          locations={WORLD_LOCATIONS}
+          gold={game.resources.gold}
+          expedition={game.expedition}
+          onTravel={travelTo}
+        />
+      )}
+      {activeTab === "recruits" && (
+        <RecruitList
+          candidates={game.candidates}
+          mana={game.resources.mana}
+          onAppraise={appraise}
+          onAccept={accept}
+          onReject={reject}
+        />
+      )}
     </main>
   );
 }

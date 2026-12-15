@@ -1,17 +1,24 @@
-// The three screens the player can switch between.
-export type GameTab = "overview" | "students" | "teachers";
+// The five screens the player can switch between.
+export type GameTab = "overview" | "students" | "teachers" | "world" | "recruits";
 
 type GameTabsProps = {
   activeTab: GameTab;
   studentCount: number;
   teacherCount: number;
+  recruitCount: number;
   onSelectTab: (tab: GameTab) => void;
 };
 
-// The row of buttons that switches between Overview, Students and Teachers.
-export function GameTabs({ activeTab, studentCount, teacherCount, onSelectTab }: GameTabsProps) {
+// The row of buttons that switches between the game sections.
+export function GameTabs({
+  activeTab,
+  studentCount,
+  teacherCount,
+  recruitCount,
+  onSelectTab,
+}: GameTabsProps) {
   return (
-    <nav aria-label="Game sections" className="flex gap-2">
+    <nav aria-label="Game sections" className="flex flex-wrap gap-2">
       <TabButton
         label="Overview"
         isActive={activeTab === "overview"}
@@ -26,6 +33,16 @@ export function GameTabs({ activeTab, studentCount, teacherCount, onSelectTab }:
         label={`Teachers (${teacherCount})`}
         isActive={activeTab === "teachers"}
         onClick={() => onSelectTab("teachers")}
+      />
+      <TabButton
+        label="World"
+        isActive={activeTab === "world"}
+        onClick={() => onSelectTab("world")}
+      />
+      <TabButton
+        label={`Recruits (${recruitCount})`}
+        isActive={activeTab === "recruits"}
+        onClick={() => onSelectTab("recruits")}
       />
     </nav>
   );

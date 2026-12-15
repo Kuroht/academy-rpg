@@ -252,7 +252,7 @@ Each step should be playable.
 
 1. ✅ **Calendar + economy** — End Day changes gold and mana.
 2. ✅ **Students + teachers** — view lists, basic stats.
-3. **World expeditions + recruitment (Phase 1)** — Sage finds recruits; Appraisal reveals talent.
+3. ✅ **World expeditions + recruitment (Phase 1)** — Sage finds recruits; Appraisal reveals talent.
 4. **Classes** — schedule that grows student stats.
 5. **Dungeon building** — floors, summon monsters.
 6. **Student expeditions** — send a party, auto-battle, loot, injuries.

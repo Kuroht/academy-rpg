@@ -1,7 +1,7 @@
 import { RankBadge } from "../../../shared/components/RankBadge";
 import type { Student } from "../types";
 
-// Shows one student: name, rank, level, story and the four stats.
+// Shows one student: name, rank, talent, level, story and the four stats.
 type StudentCardProps = {
   student: Student;
 };
@@ -17,6 +17,16 @@ export function StudentCard({ student }: StudentCardProps) {
         </h2>
         <p className="text-slate-300">Level {student.level}</p>
       </div>
+      <p className="text-slate-300">
+        Talent:{" "}
+        {student.talentRevealed ? (
+          <RankBadge rank={student.talentRank} />
+        ) : (
+          <span role="img" aria-label="Talent unknown">
+            ???
+          </span>
+        )}
+      </p>
       <p className="mb-3 text-slate-400">{student.background}</p>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile label="Power" value={stats.power} />
