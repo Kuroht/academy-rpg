@@ -82,6 +82,9 @@ Spells cost mana. Mana is limited each day, so every cast is a choice.
 - **Raise** (Necromancy, 200 mana) — raises a fallen student as undead; −5 fame (never below 0).
 - **Teleport Guard** (Teleport, 300 mana) — cast on a planned raid. If the party loses, nobody is hurt or killed (gains are still halved). On a victory the mana is simply spent.
 - **Undead students** need no food (no upkeep) and learn 25% slower.
+- **Decided 2026-12-16 (not built yet):**
+  - **Revive cures undead:** Revive can be cast on a living undead student to make them fully alive again (same 1000 mana).
+  - **Undead only hurt reputation near the church:** Raise will no longer cost fame by itself. Undead students lose fame only when the church is near them. **TODO:** decide what "near" means (church inspectors visiting the academy, undead students travelling near a church, a church built nearby...). This ties into the church in Phase 3 (step 10).
 
 ### 4.4 Death & Revival
 
