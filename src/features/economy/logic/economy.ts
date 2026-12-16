@@ -4,7 +4,7 @@ export type Resources = {
   gold: number;
   mana: number;
   maxMana: number;
-  fame: number; // never below 0. Grows in step 8; for now only the Raise spell changes it.
+  fame: number; // never below 0. Won in raid victories; lost when students die in raids and by the Raise spell.
 };
 
 // The Sage starts with a small part of his Dragon Hoard and his huge Dragon Mana pool.

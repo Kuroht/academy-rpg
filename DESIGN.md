@@ -164,6 +164,13 @@ Student dungeon trips are called **raids** in code and UI (the Sage's world trip
 - **Death:** only on Hard AND defeat: an injured student dies with 25% chance. The dead appear under "Fallen" on the Students tab.
 - **End Day order:** heal, economy, classes (healthy, non-raiding students only), raids, Sage expedition. Report in that order.
 
+### Fame (step 8 rules)
+
+- **Victory:** fame depends on the floor's danger: Easy +0, Normal +1, Hard +2. A defeat gives no fame.
+- **Deaths:** each student who dies in a raid costs 3 fame. A defeat saved by Teleport Guard changes nothing (nobody dies).
+- Fame never goes below 0 (same rule as the Raise spell). It is applied once per End Day, after all raids.
+- Report: `Raid on floor 3 (cave, Normal): Victory! +12 gold, +1 fame.` and `Lina fell on floor 3. (-3 fame)`.
+
 ### 5.2.1 Floors & Monsters
 
 The dungeon has **many floors** (100+, and endless after that, since there is no level cap).
@@ -200,6 +207,20 @@ Classic isekai dungeon ideas to use:
 - **School events** — tournament, festival, open day (fame boost), noble visits.
 - **Rooms with effects** — library (faster learning), infirmary (faster healing), kitchen (happiness).
 - **Rival academies** — compete for students and fame; inter-school tournaments.
+
+### Academy rooms (step 8 rules)
+
+Rooms are built on the Academy tab with gold. Each room has a level from 0 (not built) to 3. Building the next level costs base cost x next level (Library: 300, 600, 900). Allowed while the Sage is away (workers build, he is not needed).
+
+| Room | Base cost | Effect per level |
+|---|---|---|
+| Library | 300 | Classes (teacher, Sage and self-study) teach +25% faster. Raids are not affected. |
+| Infirmary | 250 | Injured students heal 1 extra day per End Day. |
+| Dorms | 200 | +4 student beds (the academy starts with 6). |
+
+- **Upkeep:** every built level costs 3 gold per day ("room upkeep", paid after the other costs).
+- **Beds:** a student candidate can only be accepted while living students < beds (the fallen don't count). Teachers need no bed. If there are more students than beds, nothing breaks; no new students can join.
+- Adding a room = adding an entry to the ROOMS list in `features/academy/logic/rooms.ts`.
 
 ## 6. Systems
 
@@ -279,7 +300,8 @@ Each step should be playable.
 6. ✅ **Student raids** — send a party, auto-battle, loot, injuries.
 7. ✅ **Sage spells** — heal, teleport rescue, necromancy.
 7b. ✅ **Sage teaches a class** — the Sage runs his own SSS class in a chosen subject; costs his energy (mana).
-8. **Fame + academy upgrades** — Phase 2 applications.
+8. ✅ **Fame + academy rooms** — fame from raids, Library / Infirmary / Dorms.
+8b. **Phase 2 applications** — students apply on their own once fame is high enough.
 9. **Shapeshift + Secret meter.**
 10. **Nobility (Phase 3)** — demands, donations, rivalries.
 11. **Events, story, save/load, polish.**

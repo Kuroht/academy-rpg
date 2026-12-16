@@ -1,3 +1,4 @@
+import { AcademyPanel, getDormsBlockedReason } from "../../academy";
 import {
   ClassesPanel,
   countStudentsInClass,
@@ -29,6 +30,16 @@ export function TabContent({ activeTab, controller }: TabContentProps) {
 
   if (activeTab === "overview") {
     return <OverviewPanel reportLines={game.lastDayReport} onEndDay={controller.endDay} />;
+  }
+  if (activeTab === "academy") {
+    return (
+      <AcademyPanel
+        academy={game.academy}
+        gold={game.resources.gold}
+        studentCount={game.students.length}
+        onBuild={controller.buildRoom}
+      />
+    );
   }
   if (activeTab === "students") {
     return (
@@ -113,6 +124,7 @@ export function TabContent({ activeTab, controller }: TabContentProps) {
     <RecruitList
       candidates={game.candidates}
       mana={game.resources.mana}
+      studentAcceptBlockedReason={getDormsBlockedReason(game.students.length, game.academy)}
       onAppraise={controller.appraise}
       onAccept={controller.accept}
       onReject={controller.reject}

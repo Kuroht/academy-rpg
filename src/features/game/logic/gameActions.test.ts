@@ -164,3 +164,37 @@ describe("assignStudentToClass", () => {
     expect(assignStudentToClass(start, "student-lina", "teacher-99")).toBe(start);
   });
 });
+
+describe("acceptCandidate and dorm beds", () => {
+  // Pads the academy with copies of Lina until it has `count` living students.
+  function gameWithStudents(count: number): GameState {
+    const start = gameWithCandidates();
+    const students = Array.from({ length: count }, (_, index) => ({
+      ...start.students[0],
+      id: `extra-${index}`,
+    }));
+    return { ...start, students };
+  }
+
+  it("refuses a student when every bed is taken", () => {
+    const full = gameWithStudents(6);
+    expect(acceptCandidate(full, "recruit-1")).toBe(full);
+  });
+
+  it("accepts a student while a bed is free", () => {
+    const next = acceptCandidate(gameWithStudents(5), "recruit-1");
+    expect(next.students).toHaveLength(6);
+  });
+
+  it("accepts a student again after the Dorms are built", () => {
+    const full = gameWithStudents(6);
+    const bigger = { ...full, academy: { roomLevels: { library: 0, infirmary: 0, dorms: 1 } } };
+    expect(acceptCandidate(bigger, "recruit-1").students).toHaveLength(7);
+  });
+
+  it("does not limit teachers", () => {
+    const full = gameWithStudents(6);
+    const next = acceptCandidate(full, "recruit-2");
+    expect(next.teachers).toHaveLength(full.teachers.length + 1);
+  });
+});

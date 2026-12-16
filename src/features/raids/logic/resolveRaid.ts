@@ -5,6 +5,7 @@ import { isStudentHealthy } from "../../students";
 import type { Student } from "../../students";
 import type { PlannedRaid, RaidResult } from "../types";
 import { getMonsterPower, getPartyPower, isRaidVictory } from "./combat";
+import { FAME_LOST_PER_DEATH, getVictoryFame } from "./fame";
 import { applyRaidGains, THEME_STAT } from "./gains";
 import { rollInjury } from "./injuries";
 
@@ -26,18 +27,21 @@ export function resolveRaid(
 
   if (party.length === 0) {
     const line = `Raid on floor ${floor.number} was cancelled: nobody was able to go.`;
-    return { updatedStudents: students, fallen: [], goldEarned: 0, reportLines: [line] };
+    return { updatedStudents: students, fallen: [], goldEarned: 0, fameChange: 0, reportLines: [line] };
   }
 
   const monsterPower = getMonsterPower(floor);
   if (monsterPower === 0) {
     const line = `Raid on floor ${floor.number}: the floor was empty.`;
-    return { updatedStudents: students, fallen: [], goldEarned: 0, reportLines: [line] };
+    return { updatedStudents: students, fallen: [], goldEarned: 0, fameChange: 0, reportLines: [line] };
   }
 
   const isVictory = isRaidVictory(getPartyPower(party), monsterPower, random);
   const goldEarned = isVictory ? Math.round(monsterPower) : 0;
-  const outcomeText = isVictory ? `Victory! +${goldEarned} gold.` : "Defeat.";
+  const victoryFame = getVictoryFame(floor.dangerLevel, isVictory);
+  // The fame part is left out when it is 0.
+  const fameText = victoryFame > 0 ? `, +${victoryFame} fame` : "";
+  const outcomeText = isVictory ? `Victory! +${goldEarned} gold${fameText}.` : "Defeat.";
   const reportLines = [
     `Raid on floor ${floor.number} (${floor.theme}, ${floor.dangerLevel}): ${outcomeText}`,
   ];
@@ -60,7 +64,7 @@ export function resolveRaid(
 
     if (injury.kind === "dead") {
       fallen.push(learned);
-      reportLines.push(`${member.name} fell on floor ${floor.number}.`);
+      reportLines.push(`${member.name} fell on floor ${floor.number}. (-${FAME_LOST_PER_DEATH} fame)`);
       continue;
     }
     if (injury.kind === "injured") {
@@ -77,5 +81,6 @@ export function resolveRaid(
     .filter((student) => !fallenIds.includes(student.id))
     .map((student) => changedStudents.get(student.id) ?? student);
 
-  return { updatedStudents, fallen, goldEarned, reportLines };
+  const fameChange = victoryFame - fallen.length * FAME_LOST_PER_DEATH;
+  return { updatedStudents, fallen, goldEarned, fameChange, reportLines };
 }

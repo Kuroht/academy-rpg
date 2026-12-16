@@ -19,9 +19,10 @@ export function runClassesForAttendees(
   teachers: Teacher[],
   plannedRaids: PlannedRaid[],
   isRestday: boolean,
+  learningBonus = 1,
 ) {
   const attending = getAttendingStudents(students, plannedRaids);
-  const classesDay = runClassesDay(attending, teachers, isRestday);
+  const classesDay = runClassesDay(attending, teachers, isRestday, learningBonus);
   const taughtById = new Map(classesDay.students.map((student) => [student.id, student]));
 
   return {

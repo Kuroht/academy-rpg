@@ -14,6 +14,7 @@ import {
   castRevive as castReviveAction,
   castTeleportGuard as castTeleportGuardAction,
 } from "../logic/spellActions";
+import { buildRoom as buildRoomAction } from "../logic/academyActions";
 import { setSageClassSubject } from "../logic/sageActions";
 import { cancelRaid as cancelRaidAction, planRaid as planRaidAction } from "../logic/raidActions";
 import type { DangerLevel, FloorTheme } from "../../dungeon";
@@ -82,6 +83,10 @@ export function useGame() {
     setGame((currentGame) => cancelRaidAction(currentGame, floorNumber));
   }
 
+  function buildRoom(roomId: string) {
+    setGame((currentGame) => buildRoomAction(currentGame, roomId));
+  }
+
   function castHeal(studentId: string) {
     setGame((currentGame) => castHealAction(currentGame, studentId));
   }
@@ -113,6 +118,7 @@ export function useGame() {
     setDanger,
     planRaid,
     cancelRaid,
+    buildRoom,
     castHeal,
     castRevive,
     castRaise,

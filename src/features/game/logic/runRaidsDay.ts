@@ -9,6 +9,7 @@ export type RaidsDayResult = {
   students: Student[];
   newFallen: FallenStudent[];
   goldEarned: number;
+  fameChange: number; // total fame won and lost today (can be negative)
   reportLines: string[];
 };
 
@@ -21,7 +22,7 @@ export function runRaidsDay(
   day: number,
   random: RandomFunction,
 ): RaidsDayResult {
-  const result: RaidsDayResult = { students, newFallen: [], goldEarned: 0, reportLines: [] };
+  const result: RaidsDayResult = { students, newFallen: [], goldEarned: 0, fameChange: 0, reportLines: [] };
   const raidsInOrder = [...plannedRaids].sort((first, second) => first.floorNumber - second.floorNumber);
 
   for (const raid of raidsInOrder) {
@@ -34,6 +35,7 @@ export function runRaidsDay(
     const raidResult = resolveRaid(raid, floor, result.students, random);
     result.students = raidResult.updatedStudents;
     result.goldEarned += raidResult.goldEarned;
+    result.fameChange += raidResult.fameChange;
     result.reportLines.push(...raidResult.reportLines);
     for (const student of raidResult.fallen) {
       result.newFallen.push({ student, diedOnDay: day, floorNumber: raid.floorNumber });

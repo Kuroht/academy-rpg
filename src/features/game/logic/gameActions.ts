@@ -7,6 +7,7 @@ import {
   candidateToStudent,
   candidateToTeacher,
 } from "../../recruitment";
+import { getDormsBlockedReason } from "../../academy";
 import { canJoinClass } from "../../classes";
 import { findLocation, startExpedition } from "../../world";
 import type { GameState } from "./gameState";
@@ -43,11 +44,15 @@ export function appraiseCandidateAction(state: GameState, candidateId: string): 
 }
 
 // The candidate joins the academy as a student or a teacher.
-// No checks on purpose: a teacher's salary is paid daily, so hiring itself costs nothing.
+// Teachers need no checks: their salary is paid daily, so hiring itself costs nothing.
+// A student needs a free dorm bed (living students only; the fallen do not count).
 // A teacher's true rank becomes known once they start teaching (appraisal lets you know BEFORE hiring).
 export function acceptCandidate(state: GameState, candidateId: string): GameState {
   const candidate = state.candidates.find((item) => item.id === candidateId);
   if (!candidate) return state;
+  if (candidate.kind === "student" && getDormsBlockedReason(state.students.length, state.academy)) {
+    return state;
+  }
 
   const remainingCandidates = state.candidates.filter((item) => item.id !== candidateId);
   const newStudent = candidateToStudent(candidate);

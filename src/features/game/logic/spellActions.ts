@@ -36,6 +36,8 @@ export function castRevive(state: GameState, studentId: string): GameState {
   const fallen = state.fallenStudents.find((item) => item.student.id === studentId);
   if (!fallen) return state;
 
+  // No bed check on purpose: a revived student gets their old bed back, even past the dorm limit.
+  // (The dorms only stop NEW recruits from joining.)
   const returned = makeReturnedStudent(state, fallen);
   return {
     ...state,
@@ -52,6 +54,7 @@ export function castRaise(state: GameState, studentId: string): GameState {
   const fallen = state.fallenStudents.find((item) => item.student.id === studentId);
   if (!fallen) return state;
 
+  // Like Revive, Raise ignores the dorm limit (the student had a bed before).
   const returned = { ...makeReturnedStudent(state, fallen), isUndead: true };
   return {
     ...state,

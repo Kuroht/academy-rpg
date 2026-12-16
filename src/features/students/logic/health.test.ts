@@ -20,3 +20,11 @@ describe("healStudents", () => {
     expect(injured.injuredDaysLeft).toBe(2);
   });
 });
+
+describe("healStudents with an Infirmary", () => {
+  it("removes several injury days at once but never goes below zero", () => {
+    const result = healStudents([injured, { ...injured, injuredDaysLeft: 5 }], 3);
+    expect(result[0].injuredDaysLeft).toBe(0);
+    expect(result[1].injuredDaysLeft).toBe(2);
+  });
+});

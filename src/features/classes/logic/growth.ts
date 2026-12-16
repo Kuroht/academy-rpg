@@ -31,8 +31,9 @@ export function canJoinClass(students: Student[], teacherId: string): boolean {
 
 // One day of learning. Returns a NEW student; the original is never changed.
 // With no teacher (self-study) every stat grows a little.
-export function trainStudent(student: Student, teacher: Teacher | null): Student {
-  const talentMultiplier = getLearningMultiplier(student);
+// `learningBonus` (the academy's Library) multiplies the gain of classes and self-study alike.
+export function trainStudent(student: Student, teacher: Teacher | null, learningBonus = 1): Student {
+  const talentMultiplier = getLearningMultiplier(student) * learningBonus;
   const stats = { ...student.stats };
 
   if (teacher === null) {
@@ -59,6 +60,7 @@ export function runClassesDay(
   students: Student[],
   teachers: Teacher[],
   isRestday: boolean,
+  learningBonus = 1,
 ): ClassesDayResult {
   if (isRestday) {
     return { students, reportLines: ["Restday: no classes today."] };
@@ -67,7 +69,7 @@ export function runClassesDay(
   // A student whose teacher is gone studies alone.
   const findTeacher = (student: Student) =>
     teachers.find((teacher) => teacher.id === student.teacherId) ?? null;
-  const trainedStudents = students.map((student) => trainStudent(student, findTeacher(student)));
+  const trainedStudents = students.map((student) => trainStudent(student, findTeacher(student), learningBonus));
 
   const reportLines = teachers
     .map((teacher) => ({ teacher, count: countStudentsInClass(students, teacher.id) }))

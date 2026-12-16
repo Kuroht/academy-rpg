@@ -1,5 +1,12 @@
 // The whole game in one object, plus the rule for ending a day.
 // Every new system (students, dungeon...) will add its part here and to advanceDay.
+import {
+  getClassLearningBonus,
+  getHealDaysPerDay,
+  getRoomUpkeepTotal,
+  STARTING_ACADEMY,
+} from "../../academy";
+import type { Academy } from "../../academy";
 import { getSchoolDate } from "../../calendar";
 import { STARTING_DUNGEON } from "../../dungeon";
 import type { Dungeon } from "../../dungeon";
@@ -28,6 +35,7 @@ export type GameState = {
   nextRecruitNumber: number; // used to give every candidate a unique id
   dungeon: Dungeon; // the training dungeon the Sage builds in his lair
   nextMonsterNumber: number; // used to give every monster a unique id
+  academy: Academy; // the rooms the Sage has built
   plannedRaids: PlannedRaid[]; // student parties that go into the dungeon when the day ends
   fallenStudents: FallenStudent[]; // students who died in raids
   lastDayReport: string[]; // what happened during the day that just ended
@@ -50,6 +58,7 @@ export function createNewGame(): GameState {
       floors: STARTING_DUNGEON.floors.map((floor) => ({ ...floor, monsters: [...floor.monsters] })),
     },
     nextMonsterNumber: 1,
+    academy: { roomLevels: { ...STARTING_ACADEMY.roomLevels } },
     plannedRaids: [],
     fallenStudents: [],
     // Story text: keep these names in sync with STARTING_STUDENTS and STARTING_TEACHERS.
@@ -67,12 +76,13 @@ export function createNewGame(): GameState {
 export function advanceDay(state: GameState, random: RandomFunction = Math.random): GameState {
   // Injuries heal first, so a student on their last injured day can join class and raids today.
   // (So an "N days" injury keeps a student out of raids for N days, but out of class for N-1.)
-  const healedStudents = healStudents(state.students);
+  const healedStudents = healStudents(state.students, getHealDaysPerDay(state.academy));
 
   // Each system tells the economy what it costs today. Order = the order they are paid.
   const dailyCosts: DailyCost[] = [
     { label: "teacher salaries", amount: getTeacherSalaryTotal(state.teachers) },
     { label: "student food and lodging", amount: getStudentUpkeepTotal(healedStudents) },
+    { label: "room upkeep", amount: getRoomUpkeepTotal(state.academy) },
   ];
   const economy = applyDailyEconomy(state.resources, dailyCosts);
   // Classes run for the day that is ending; Restday is a day off.
@@ -85,6 +95,7 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
     [...state.teachers, ...sageLesson.teachers],
     state.plannedRaids,
     isRestday,
+    getClassLearningBonus(state.academy),
   );
   const raidsDay = runRaidsDay(
     classesDay.students,
@@ -98,7 +109,12 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
   return {
     day: state.day + 1,
     // Raid loot is added after the daily costs, so it can't be eaten by today's upkeep.
-    resources: { ...economy.resources, gold: economy.resources.gold + raidsDay.goldEarned },
+    // Fame never goes below 0 (same rule as the Raise spell).
+    resources: {
+      ...economy.resources,
+      gold: economy.resources.gold + raidsDay.goldEarned,
+      fame: Math.max(0, economy.resources.fame + raidsDay.fameChange),
+    },
     students: raidsDay.students,
     teachers: state.teachers,
     sageClassSubject: state.sageClassSubject,
@@ -107,6 +123,7 @@ export function advanceDay(state: GameState, random: RandomFunction = Math.rando
     nextRecruitNumber: state.nextRecruitNumber + expeditionDay.newCandidates.length,
     dungeon: state.dungeon,
     nextMonsterNumber: state.nextMonsterNumber,
+    academy: state.academy,
     plannedRaids: [],
     fallenStudents: [...state.fallenStudents, ...raidsDay.newFallen],
     lastDayReport: [

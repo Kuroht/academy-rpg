@@ -130,3 +130,20 @@ describe("class size helpers", () => {
     expect(canJoinClass(sageStudents(3), "sage")).toBe(false);
   });
 });
+
+describe("learning bonus (Library)", () => {
+  it("multiplies the gain of a teacher's class", () => {
+    const result = trainStudent(makeStudent("lina", "teacher-1"), combatTeacher, 1.5);
+    expect(result.stats.power - 5).toBeCloseTo(0.7 * 1.5);
+  });
+
+  it("multiplies the gain of self-study too", () => {
+    const result = trainStudent(makeStudent("lina", null), null, 1.75);
+    expect(result.stats.power - 5).toBeCloseTo(0.035 * 1.75);
+  });
+
+  it("is passed on by runClassesDay", () => {
+    const result = runClassesDay([makeStudent("a", "teacher-1")], [combatTeacher], false, 2);
+    expect(result.students[0].stats.power - 5).toBeCloseTo(1.4);
+  });
+});

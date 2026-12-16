@@ -12,5 +12,6 @@ export type RaidResult = {
   updatedStudents: Student[]; // every academy student after the raid, WITHOUT the ones who died
   fallen: Student[]; // students who died in this raid
   goldEarned: number;
+  fameChange: number; // fame won on a victory minus fame lost per death (can be negative)
   reportLines: string[];
 };

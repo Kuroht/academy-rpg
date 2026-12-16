@@ -15,7 +15,7 @@ describe("resolveRaid", () => {
   it("wins, earns gold equal to the monster power and trains the party", () => {
     const result = resolveRaid(raid, makeFloor(6), [lina, bram], fixedRandom([win, 0.99]));
     expect(result.goldEarned).toBe(30);
-    expect(result.reportLines[0]).toBe("Raid on floor 1 (Cave, Normal): Victory! +30 gold.");
+    expect(result.reportLines[0]).toBe("Raid on floor 1 (Cave, Normal): Victory! +30 gold, +1 fame.");
     expect(result.updatedStudents[0].stats.magic).toBeGreaterThan(10);
     expect(result.updatedStudents[1]).toBe(bram);
   });
@@ -48,7 +48,7 @@ describe("resolveRaid", () => {
     const dead = resolveRaid(raid, hard, [lina, bram], fixedRandom([lose, 0.1, 0.1]));
     expect(dead.fallen.map((student) => student.id)).toEqual(["Lina"]);
     expect(dead.updatedStudents.map((student) => student.id)).toEqual(["Bram"]);
-    expect(dead.reportLines).toContain("Lina fell on floor 1.");
+    expect(dead.reportLines).toContain("Lina fell on floor 1. (-3 fame)");
 
     const normal = resolveRaid(raid, makeFloor(6), [lina], fixedRandom([lose, 0.1, 0.1]));
     expect(normal.fallen).toEqual([]);
@@ -98,5 +98,35 @@ describe("resolveRaid", () => {
     const before = JSON.stringify([lina, bram]);
     resolveRaid(raid, makeFloor(6, "Hard"), [lina, bram], fixedRandom([lose, 0.1, 0.1]));
     expect(JSON.stringify([lina, bram])).toBe(before);
+  });
+});
+
+describe("resolveRaid fame", () => {
+  it("gives 0 fame on Easy, 1 on Normal and 2 on Hard victories", () => {
+    // Easy monster power is 21, so Lina (30) still wins with luck 1.0.
+    const easy = resolveRaid(raid, makeFloor(6, "Easy"), [lina], fixedRandom([win, 0.99]));
+    expect(easy.fameChange).toBe(0);
+    expect(easy.reportLines[0]).toBe("Raid on floor 1 (Cave, Easy): Victory! +21 gold.");
+    expect(resolveRaid(raid, makeFloor(6), [lina], fixedRandom([win, 0.99])).fameChange).toBe(1);
+    const hard = resolveRaid(raid, makeFloor(4, "Hard"), [lina], fixedRandom([win, 0.99]));
+    expect(hard.fameChange).toBe(2);
+    expect(hard.reportLines[0]).toContain("+2 fame.");
+  });
+
+  it("gives no fame for a defeat and loses 3 per death", () => {
+    expect(resolveRaid(raid, makeFloor(6), [lina], fixedRandom([lose, 0.99])).fameChange).toBe(0);
+    const dead = resolveRaid(raid, makeFloor(6, "Hard"), [lina], fixedRandom([lose, 0.1, 0.1]));
+    expect(dead.fameChange).toBe(-3);
+  });
+
+  it("changes no fame when Teleport Guard saves a defeated party", () => {
+    const result = resolveRaid(guardedRaid, makeFloor(6, "Hard"), [lina], fixedRandom([lose]));
+    expect(result.fameChange).toBe(0);
+  });
+
+  it("changes no fame for cancelled or empty raids", () => {
+    expect(resolveRaid(raid, makeFloor(0), [lina], fixedRandom([])).fameChange).toBe(0);
+    const hurt = { ...lina, injuredDaysLeft: 1 };
+    expect(resolveRaid(raid, makeFloor(6), [hurt], fixedRandom([])).fameChange).toBe(0);
   });
 });

@@ -213,3 +213,104 @@ describe("advanceDay with raids", () => {
     expect(next.plannedRaids).toEqual([]);
   });
 });
+
+describe("advanceDay with academy rooms", () => {
+  const withRooms = (library: number, infirmary: number, dorms: number): GameState => ({
+    ...createNewGame(),
+    academy: { roomLevels: { library, infirmary, dorms } },
+  });
+  // How much power each student gained on day 1 (a school day, so everyone studies).
+  const powerGains = (game: GameState) =>
+    advanceDay(game, () => 0.99).students.map((student, index) => student.stats.power - game.students[index].stats.power);
+
+  it("starts a new game with no rooms, not shared between games", () => {
+    const first = createNewGame();
+    expect(first.academy.roomLevels).toEqual({ library: 0, infirmary: 0, dorms: 0 });
+    expect(first.academy.roomLevels).not.toBe(createNewGame().academy.roomLevels);
+  });
+
+  it("pays room upkeep after the other costs", () => {
+    const next = advanceDay(withRooms(1, 1, 1), () => 0.99);
+    // 1000 - 10 academy - 15 salary - 4 students - 9 rooms
+    expect(next.resources.gold).toBe(1000 - 10 - 15 - 4 - 9);
+    const lines = next.lastDayReport;
+    expect(lines).toContain("Paid 9 gold for room upkeep.");
+    expect(lines.findIndex((line) => line.includes("student food"))).toBeLessThan(
+      lines.findIndex((line) => line.includes("room upkeep")),
+    );
+  });
+
+  it("pays no upkeep line without rooms", () => {
+    expect(advanceDay(createNewGame(), () => 0.99).lastDayReport.join()).not.toContain("room upkeep");
+  });
+
+  it("makes classes and self-study teach faster with a Library", () => {
+    const plainGains = powerGains(createNewGame());
+    const libraryGains = powerGains(withRooms(2, 0, 0));
+    expect(plainGains.every((gain) => gain > 0)).toBe(true);
+    libraryGains.forEach((gain, index) => {
+      expect(gain).toBeCloseTo(plainGains[index] * 1.5);
+    });
+  });
+
+  it("heals faster with an Infirmary", () => {
+    const hurt = withRooms(0, 2, 0);
+    hurt.students = hurt.students.map((student) => ({ ...student, injuredDaysLeft: 5 }));
+    const next = advanceDay(hurt, () => 0.99);
+    expect(next.students.map((student) => student.injuredDaysLeft)).toEqual([2, 2]);
+  });
+});
+
+describe("advanceDay with fame", () => {
+  const kobolds = Array.from({ length: 6 }, (_, index) => ({ id: `m-${index}`, speciesId: "kobold" }));
+  const floorWith = (dangerLevel: "Easy" | "Normal" | "Hard"): GameState => {
+    const game = createNewGame();
+    return {
+      ...game,
+      dungeon: { floors: [{ ...game.dungeon.floors[0], dangerLevel, monsters: kobolds }] },
+      students: game.students.map((student) =>
+        student.id === "student-lina"
+          ? { ...student, stats: { power: 40, magic: 40, mind: 40, agility: 40 } }
+          : student,
+      ),
+    };
+  };
+  const sendLina = (game: GameState) => planRaid(game, 1, ["student-lina"]);
+  // Luck 1.0 for a win; the injury roll is also 0.5, which is above every injury chance.
+  const win = () => 0.5;
+
+  it("gives 0, 1 or 2 fame for an Easy, Normal or Hard victory", () => {
+    expect(advanceDay(sendLina(floorWith("Easy")), win).resources.fame).toBe(10);
+    expect(advanceDay(sendLina(floorWith("Normal")), win).resources.fame).toBe(11);
+    expect(advanceDay(sendLina(floorWith("Hard")), win).resources.fame).toBe(12);
+  });
+
+  it("costs 3 fame when a student dies", () => {
+    const hard = { ...floorWith("Hard"), students: createNewGame().students };
+    // Weak Lina loses (luck 0.8), is injured (0.1) and dies (0.1).
+    const next = advanceDay(sendLina(hard), () => 0.1);
+    expect(next.fallenStudents).toHaveLength(1);
+    expect(next.resources.fame).toBe(7);
+    expect(next.lastDayReport).toContain("Lina fell on floor 1. (-3 fame)");
+  });
+
+  it("never lets fame go below 0", () => {
+    const hard = { ...floorWith("Hard"), students: createNewGame().students };
+    const lowFame = { ...hard, resources: { ...hard.resources, fame: 1 } };
+    expect(advanceDay(sendLina(lowFame), () => 0.1).resources.fame).toBe(0);
+  });
+
+  it("gives no fame change for a defeat saved by Teleport Guard or a plain defeat", () => {
+    const hard = { ...floorWith("Hard"), students: createNewGame().students };
+    const guarded = {
+      ...hard,
+      plannedRaids: [{ floorNumber: 1, studentIds: ["student-lina"], hasTeleportGuard: true }],
+    };
+    const result = advanceDay(guarded, () => 0.1);
+    expect(result.fallenStudents).toHaveLength(0);
+    expect(result.resources.fame).toBe(10);
+    // Normal-floor defeat: nobody dies, no fame either.
+    const normal = { ...floorWith("Normal"), students: createNewGame().students };
+    expect(advanceDay(sendLina(normal), () => 0.1).resources.fame).toBe(10);
+  });
+});

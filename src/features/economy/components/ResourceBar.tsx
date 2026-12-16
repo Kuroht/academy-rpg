@@ -14,7 +14,7 @@ export function ResourceBar({ resources }: ResourceBarProps) {
         value={`${resources.mana} / ${resources.maxMana}`}
         colorClass="text-sky-300"
       />
-      {/* Fame grows in step 8; for now only the Raise spell changes it. */}
+      {/* Fame changes with raid results and the Raise spell. */}
       <ResourceTile label="Fame" value={`${resources.fame}`} colorClass="text-rose-300" />
     </section>
   );

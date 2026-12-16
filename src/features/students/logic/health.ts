@@ -6,10 +6,11 @@ export function isStudentHealthy(student: Student): boolean {
   return student.injuredDaysLeft === 0;
 }
 
-// One day of rest: every injured student has one injury day less. Returns NEW students.
-export function healStudents(students: Student[]): Student[] {
+// One day of rest: every injured student has `healDaysPerDay` injury days less (never below 0).
+// An Infirmary raises healDaysPerDay. Returns NEW students.
+export function healStudents(students: Student[], healDaysPerDay = 1): Student[] {
   return students.map((student) => {
     if (isStudentHealthy(student)) return student;
-    return { ...student, injuredDaysLeft: student.injuredDaysLeft - 1 };
+    return { ...student, injuredDaysLeft: Math.max(0, student.injuredDaysLeft - healDaysPerDay) };
   });
 }
